@@ -1,0 +1,2537 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Latihan Baca Kitab - Ruang Ilmu Syariah</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter, Noto Naskh Arabic & Amiri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- LameJS untuk konversi langsung ke MP3 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            arabic: ['Noto Naskh Arabic', 'Amiri', 'serif'],
+          },
+          colors: {
+            syariah: {
+              navy: '#0D1E32',
+              navyLight: '#162F4D',
+              gold: '#C89D46',
+              goldLight: '#E8C97A',
+              ivory: '#FAF9F5',
+              sageBg: '#ECF6F0',
+              sageBorder: '#CBE5D6',
+              sageText: '#0F3D2E',
+              stoneBg: '#F5F4F0',
+              stoneBorder: '#E2DFD7',
+              creamBg: '#FDF6E7',
+              creamBorder: '#F1DFB6',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF9F5;
+      color: #1E293B;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Latar Header Tekstur Biru Dongker Khas Logo Ruang Ilmu Syariah */
+    .ris-header-bg {
+      background-color: #0D1E32;
+      background-image:
+        repeating-linear-gradient(
+          -14deg,
+          rgba(255, 255, 255, 0.025) 0px,
+          rgba(255, 255, 255, 0.025) 1px,
+          transparent 1px,
+          transparent 5px
+        ),
+        radial-gradient(circle at 20% 30%, #173354 0%, #0A1727 85%);
+    }
+
+    /* Tipografi Emas Metalik untuk Nama Brand */
+    .ris-gold-text {
+      background: linear-gradient(180deg, #F3D98B 0%, #C7963E 55%, #9E7124 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+    }
+
+    /* Tipografi Arab 16px dengan Jarak Baris Rapat-Proporsional */
+    .arabic-display {
+      font-family: 'Noto Naskh Arabic', 'Amiri', serif;
+      direction: rtl;
+      unicode-bidi: isolate;
+      font-size: 16px;
+      line-height: 1.8 !important;
+      letter-spacing: 0.01em;
+      word-spacing: 0.08em;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .arabic-textarea {
+      font-family: 'Noto Naskh Arabic', 'Amiri', serif;
+      direction: rtl;
+      font-size: 16px;
+      line-height: 1.8;
+    }
+
+    /* Tema Kertas Kitab Kuning Opsional */
+    .kitab-kuning-paper {
+      background-color: #F7EED3 !important;
+      border-color: #DFC994 !important;
+      color: #1F190D !important;
+      box-shadow: inset 0 0 28px rgba(180, 142, 67, 0.14);
+    }
+
+    /* Animasi Gelombang Rekaman & Audio */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      70% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+    .recording-pulse::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 2px solid #DC2626;
+      animation: pulse-ring 1.4s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+
+    @keyframes sound-wave {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar {
+      animation: sound-wave 0.95s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F1EFEA; }
+    ::-webkit-scrollbar-thumb { background: #C8C3B8; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #A59E90; }
+  </style>
+  <style>
+    [onclick="openSpreadsheetModal()"] { display: none !important; }
+  </style>
+<script>
+  // >>> TEMPEL URL APLIKASI WEB (berakhiran /exec) DI ANTARA TANDA KUTIP <<<
+  const API_URL = "https://script.google.com/macros/s/AKfycbywncc5-RX4Enm8JEcOICRlj57J72l6HH1GBcVQj1VIJHTsBCnRZvJISq8EInYILSQX/exec";
+
+  (function () {
+    function pelari(sukses, gagal) {
+      return new Proxy({}, { get: function (_, nama) {
+        if (nama === "withSuccessHandler") return function (f) { return pelari(f, gagal); };
+        if (nama === "withFailureHandler") return function (f) { return pelari(sukses, f); };
+        return function (data) {
+          fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ fungsi: nama, data: data }) })
+            .then(function (r) { return r.json(); })
+            .then(function (j) { if (j.ok) sukses(j.hasil); else gagal(new Error(j.pesan)); })
+            .catch(function () { gagal(new Error("Tidak bisa menghubungi server. Periksa URL /exec dan akses deployment.")); });
+        };
+      } });
+    }
+    window.google = { script: { run: pelari() } };
+  })();
+</script>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-200 selection:text-slate-900">
+  <div id="gerbang" style="position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:#0a1120;font-family:'Plus Jakarta Sans',system-ui,sans-serif">
+    <form onsubmit="masukAplikasi(event)" style="width:100%;max-width:400px;box-sizing:border-box;padding:28px;border-radius:20px;background:#111d30;border:1px solid #24344d">
+      <h2 style="margin:0 0 20px;color:#fde68a;font-size:20px;font-weight:800;text-align:center">Korektor Bacaan Kitab Gundul</h2>
+      <label for="gerbang-kode" style="display:block;margin-bottom:8px;color:#cbd5e1;font-weight:700;font-size:14px">Kode Akses</label>
+      <input id="gerbang-kode" type="password" required placeholder="Masukkan kode akses" autocomplete="off" style="width:100%;box-sizing:border-box;padding:13px 16px;border-radius:12px;border:1px solid #334766;background:#0b1422;color:#f1f5f9;font-size:16px;outline:none">
+      <button id="gerbang-tombol" type="submit" style="width:100%;margin-top:18px;padding:14px;border:0;border-radius:12px;background:linear-gradient(90deg,#f59e0b,#d97706);color:#0a0a0a;font-weight:800;font-size:16px;cursor:pointer">Masuk Sekarang</button>
+      <p id="gerbang-pesan" role="alert" style="margin:12px 0 0;min-height:18px;color:#fca5a5;font-size:13px;text-align:center"></p>
+    </form>
+  </div>
+
+
+  <!-- Toast Notifikasi -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- ==================== HEADER BRAND RUANG ILMU SYARIAH ==================== -->
+  <header class="ris-header-bg border-b border-amber-500/25 shadow-md">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 sm:py-5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5 sm:gap-4">
+        <!-- Logo SVG Geometris Ruang Ilmu Syariah -->
+        <div class="w-12 h-12 sm:w-14 sm:h-14 shrink-0 flex items-center justify-center">
+          <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Ruang Ilmu Syariah">
+            <defs>
+              <linearGradient id="risGoldGrad" x1="15" y1="15" x2="105" y2="105" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F7E199" />
+                <stop offset="50%" stop-color="#C9993E" />
+                <stop offset="100%" stop-color="#8F651E" />
+              </linearGradient>
+            </defs>
+            <!-- Bingkai Rumah / Mihrab Geometris -->
+            <path d="M16 44L60 16L104 44V104H16V44Z" stroke="url(#risGoldGrad)" stroke-width="3.2" stroke-linejoin="round" />
+            <!-- Garis Perspektif Atap & Kisi Ruang -->
+            <path d="M16 44L60 66L104 44" stroke="url(#risGoldGrad)" stroke-width="2.4" />
+            <path d="M60 16V104" stroke="url(#risGoldGrad)" stroke-width="2.6" />
+            <path d="M38 30V104" stroke="url(#risGoldGrad)" stroke-width="2" />
+            <path d="M82 30V104" stroke="url(#risGoldGrad)" stroke-width="2" />
+            <path d="M38 30L82 54" stroke="url(#risGoldGrad)" stroke-width="1.8" />
+            <path d="M82 30L38 54" stroke="url(#risGoldGrad)" stroke-width="1.8" />
+            <path d="M16 64L60 80L104 64" stroke="url(#risGoldGrad)" stroke-width="2" />
+            <path d="M16 84L60 94L104 84" stroke="url(#risGoldGrad)" stroke-width="2" />
+            <rect x="14.5" y="101" width="91" height="4.5" fill="url(#risGoldGrad)" />
+          </svg>
+        </div>
+
+        <div>
+          <h1 class="ris-gold-text text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">
+            Ruang Ilmu Syariah
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+            Latihan Membaca Kitab Gundul dengan Koreksi Harakat dan I'rab
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          id="btn-open-apikey"
+          onclick="openApiKeyModal()"
+          class="inline-flex items-center gap-2 text-xs text-amber-100 hover:text-white bg-white/10 hover:bg-white/15 border border-amber-400/30 px-3 py-1.5 rounded-full transition cursor-pointer"
+          title="Atur API Key Gemini pribadi (tersimpan permanen di perangkat Anda)"
+        >
+          <i class="fa-solid fa-key text-amber-400"></i>
+          <span>API Key</span>
+          <span id="header-apikey-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+        </button>
+
+        <div class="hidden sm:flex items-center gap-2 text-xs text-amber-200/90 bg-white/5 border border-amber-400/20 px-3 py-1.5 rounded-full">
+          <i class="fa-solid fa-book-open-reader text-amber-400"></i>
+          <span>Qira'ah &amp; I'rab</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- LANGKAH 1: INPUT IDENTITAS & TEKS ARAB GUNDUL -->
+    <section class="bg-white rounded-2xl border border-[#E5E2D9] shadow-sm p-5 sm:p-6">
+      <!-- Input Nama Lengkap (Wajib) -->
+      <div class="mb-5 pb-5 border-b border-[#EFECE4]">
+        <label for="student-name-input" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+          Nama Lengkap <span class="text-red-600">*</span>
+        </label>
+        <div class="relative">
+          <div class="pointer-events-none absolute inset-y-0 left-0 pl-3.5 flex items-center text-amber-700">
+            <i class="fa-solid fa-user text-sm"></i>
+          </div>
+          <input
+            type="text"
+            id="student-name-input"
+            required
+            oninput="handleStudentNameInput()"
+            placeholder="Wajib isi nama lengkap Anda untuk rekap nilai..."
+            autocomplete="name"
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#D8D4C8] focus:border-[#0D1E32] focus:ring-2 focus:ring-[#0D1E32]/15 outline-none bg-[#FCFCFA] text-slate-900 text-sm font-medium transition"
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-amber-800 bg-amber-100/80 px-2.5 py-0.5 rounded-md mb-1">
+            Langkah 1 &bull; Input Matan Kitab
+          </span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">
+            Tempel Teks Arab Tanpa Harokat
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          id="btn-quick-paste"
+          onclick="quickPasteFromClipboard()"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-semibold transition cursor-pointer"
+        >
+          <i class="fa-regular fa-clipboard"></i>
+          <span>Tempel Cepat</span>
+        </button>
+      </div>
+
+      <!-- Kotak Textarea dengan Placeholder Dwibahasa Terpisah Atas-Bawah -->
+      <div class="relative">
+        <textarea
+          id="arabic-input"
+          rows="5"
+          dir="rtl"
+          oninput="handleArabicInput()"
+          onpaste="handleArabicPaste(event)"
+          class="arabic-textarea w-full p-4 rounded-xl border border-[#D8D4C8] focus:border-[#0D1E32] focus:ring-2 focus:ring-[#0D1E32]/15 outline-none bg-[#FCFCFA] text-slate-900 resize-y transition"
+        ></textarea>
+
+        <!-- Placeholder Dwibahasa Rapi: Arab di atas (kanan), Indonesia di bawah (kiri) -->
+        <div
+          id="placeholder-overlay"
+          onclick="document.getElementById('arabic-input').focus()"
+          class="pointer-events-none absolute inset-0 p-4 flex flex-col justify-start gap-1.5 select-none"
+        >
+          <p dir="rtl" class="font-arabic text-base text-slate-400 text-right leading-relaxed">
+            الصق النص العربي بدون تشكيل هنا...
+          </p>
+          <p dir="ltr" class="font-sans text-xs sm:text-sm text-slate-400 text-left">
+            Tempel teks Arab tanpa harokat di sini...
+          </p>
+        </div>
+      </div>
+
+      <!-- Baris Aksi Input -->
+      <div class="mt-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3 text-xs">
+          <span id="char-count" class="text-slate-500 font-mono">0 karakter</span>
+          <span class="text-slate-300">|</span>
+          <button
+            type="button"
+            id="btn-strip-harokat"
+            onclick="stripArabicDiacritics()"
+            class="text-amber-700 hover:text-amber-900 font-semibold underline decoration-amber-400/60 underline-offset-2 cursor-pointer"
+          >
+            Hapus Harokat
+          </button>
+          <button
+            type="button"
+            id="btn-clear-input"
+            onclick="clearAllText()"
+            class="text-slate-500 hover:text-red-600 font-medium cursor-pointer"
+          >
+            Bersihkan
+          </button>
+        </div>
+
+        <button
+          type="button"
+          id="btn-save-text"
+          onclick="saveArabicTextForReading()"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0D1E32] hover:bg-[#162F4D] active:scale-[0.99] text-white text-sm font-bold shadow-sm transition cursor-pointer"
+        >
+          <i class="fa-solid fa-check text-amber-400"></i>
+          <span>Simpan Teks untuk Dibaca</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- LANGKAH 2: LEMBAR LATIHAN BACA & REKAM SUARA -->
+    <section id="reading-section" class="hidden bg-white rounded-2xl border border-[#E5E2D9] shadow-sm p-5 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFECE4] pb-3.5">
+        <div>
+          <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100/80 px-2.5 py-0.5 rounded-md mb-1">
+            Langkah 2 &bull; Lembar Latihan Qira'ah
+          </span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">
+            Bacalah Teks Arab Berikut dengan Tepat
+          </h2>
+        </div>
+
+        <!-- Kontrol Tampilan Kertas & Ukuran Huruf -->
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            id="btn-kitab-kuning"
+            onclick="toggleKitabKuning()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold transition cursor-pointer"
+            title="Ubah latar menyerupai kertas kitab kuning"
+          >
+            <i class="fa-solid fa-scroll text-amber-600"></i>
+            <span>Kitab Kuning</span>
+          </button>
+          <button
+            type="button"
+            id="btn-font-dec"
+            onclick="changeArabicFontSize(-2)"
+            class="w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold transition cursor-pointer"
+            title="Perkecil huruf"
+          >
+            A-
+          </button>
+          <span id="font-size-label" class="text-[11px] font-mono text-slate-500 px-1">16px</span>
+          <button
+            type="button"
+            id="btn-font-inc"
+            onclick="changeArabicFontSize(2)"
+            class="w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold transition cursor-pointer"
+            title="Perbesar huruf"
+          >
+            A+
+          </button>
+        </div>
+      </div>
+
+      <!-- Kotak Teks Arab Tersimpan (Posisi Rapat ke Atas & Line-Height Ideal) -->
+      <div
+        id="reading-box"
+        class="w-full rounded-xl border border-[#DFDCD2] bg-[#FAF9F5] p-4 sm:p-5 transition-colors"
+      >
+        <div
+          id="arabic-reading-display"
+          dir="rtl"
+          class="arabic-display text-slate-900 text-right w-full"
+        ></div>
+      </div>
+
+      <!-- Panel Perekam Suara Mikrofon -->
+      <div class="ris-header-bg rounded-xl p-4 sm:p-5 text-white border border-amber-500/20">
+        <div class="flex flex-col items-center text-center">
+          <div id="mic-status-badge" class="inline-flex items-center gap-2 text-xs text-amber-200/95 bg-white/10 px-3 py-1 rounded-full mb-3">
+            <i class="fa-solid fa-microphone text-amber-400"></i>
+            <span>Tekan tombol mikrofon di bawah lalu bacakan teks Arab di atas dengan jelas</span>
+          </div>
+
+          <!-- Indikator Rekaman Aktif -->
+          <div id="recording-indicator" class="hidden items-center gap-2.5 mb-3 px-4 py-1.5 rounded-full bg-red-500/20 border border-red-400/40 text-red-200 text-xs font-semibold">
+            <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
+            <span>Sedang Merekam Bacaan...</span>
+            <span id="recording-timer" class="font-mono text-white bg-red-600/60 px-2 py-0.5 rounded">00:00</span>
+          </div>
+
+          <button
+            type="button"
+            id="btn-record"
+            onclick="toggleMicrophoneRecording()"
+            class="relative inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-sm shadow-lg transition cursor-pointer"
+          >
+            <i id="record-btn-icon" class="fa-solid fa-microphone text-base"></i>
+            <span id="record-btn-text">Mulai Rekam Bacaan</span>
+          </button>
+
+          <p class="text-[11px] text-slate-300 mt-2.5">
+            Mikrofon hanya digunakan untuk merekam pelafalan bacaan kitab Anda secara langsung.
+          </p>
+
+          <!-- Opsi Alternatif Ketik Manual jika Tanpa Mikrofon -->
+          <div class="mt-3 pt-2.5 border-t border-white/10 w-full flex flex-col items-center">
+            <button
+              type="button"
+              id="manual-transcript-toggle"
+              onclick="toggleManualTranscriptBox()"
+              class="text-[11px] text-amber-300/90 hover:text-amber-200 underline underline-offset-2 cursor-pointer"
+            >
+              Atau ketik transkripsi bacaan berharokat secara manual
+            </button>
+
+            <div id="manual-transcript-box" class="hidden w-full max-w-xl mt-3 space-y-2 text-left">
+              <textarea
+                id="manual-transcript-input"
+                rows="2"
+                dir="rtl"
+                placeholder="اكتب قراءتك بالتشكيل هنا..."
+                class="arabic-textarea w-full p-3 rounded-lg bg-white text-slate-900 text-sm border border-amber-300 outline-none"
+              ></textarea>
+              <div class="flex justify-end">
+                <button
+                  type="button"
+                  id="btn-submit-manual"
+                  onclick="submitManualTranscript()"
+                  class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer"
+                >
+                  Koreksi Teks Bacaan Ini
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INDIKATOR PROSES EVALUASI AI -->
+    <section id="loading-section" class="hidden bg-white rounded-2xl border border-[#E5E2D9] shadow-sm p-8 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-[#ECF6F0] border border-[#CBE5D6] text-[#0F3D2E] flex items-center justify-center mx-auto mb-3.5">
+        <i class="fa-solid fa-circle-notch fa-spin text-xl"></i>
+      </div>
+      <h3 class="text-base sm:text-lg font-extrabold text-slate-900">
+        Ruang Ilmu Syariah
+      </h3>
+      <p class="text-xs sm:text-sm text-slate-600 mt-1 max-w-md mx-auto leading-relaxed">
+        Sedang mengoreksi bacaan Anda berdasarkan kaidah i'rab, shorof, dan ragam wajah bacaan yang sah...
+      </p>
+    </section>
+
+    <!-- LANGKAH 3: RINCIAN HASIL EVALUASI NAHWU & SHOROF -->
+    <section id="evaluation-section" class="hidden space-y-5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg sm:text-xl font-extrabold text-[#0F3D2E] tracking-tight">
+          Rincian Evaluasi Bacaan Kitab
+        </h2>
+        <button
+          type="button"
+          onclick="scrollToReadingSheet()"
+          class="text-xs font-semibold text-amber-800 hover:text-amber-950 bg-amber-100/80 px-3 py-1.5 rounded-lg transition cursor-pointer"
+        >
+          <i class="fa-solid fa-rotate-right mr-1"></i> Latihan Ulang
+        </button>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-[#E5E2D9] shadow-sm p-5 sm:p-6 space-y-5">
+
+        <!-- 1. KOLOM JAWABAN YANG BENAR (FULL HAROKAT + GENERATOR SUARA AI QARI) -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+            JAWABAN YANG BENAR (TEKS BERHAROKAT LENGKAP)
+          </label>
+          <div class="rounded-xl bg-[#ECF6F0] border border-[#CBE5D6] p-4 sm:p-5 space-y-3">
+            <div
+              id="eval-correct-arabic"
+              dir="rtl"
+              class="arabic-display text-[#0F3D2E] font-semibold text-right"
+            ></div>
+
+            <div class="pt-2.5 border-t border-[#CBE5D6]/80">
+              <p id="eval-correct-latin" class="text-xs sm:text-sm italic text-[#1B5E46]"></p>
+            </div>
+
+            <!-- GENERATOR SUARA AI QARI UNTUK JAWABAN YANG BENAR -->
+            <div class="pt-3 border-t border-[#CBE5D6] space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold text-[#0F3D2E] flex items-center gap-1.5">
+                  <i class="fa-solid fa-volume-high text-emerald-700"></i>
+                  Dengarkan Pelafalan Jawaban yang Benar (Generator Suara AI Qari)
+                </span>
+                <span class="text-[11px] font-semibold text-emerald-800 bg-white/80 border border-[#CBE5D6] px-2.5 py-0.5 rounded-full">
+                  Presisi Harokat &amp; I'rab
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <select
+                  id="tts-voice-select"
+                  class="sm:col-span-5 px-3 py-2 rounded-xl border border-[#B9DEC9] bg-white text-xs font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-600"
+                >
+                  <option value="Algenib" selected>Syaikh / Ulama Senior — Bas Dalam (Pria)</option>
+                  <option value="Charon">Ustadz / Qari Berwibawa — Bariton (Pria)</option>
+                  <option value="Algieba">Qari Murattal Bariton — Halus (Pria)</option>
+                  <option value="Orus">Akademisi Kitab — Tegas (Pria)</option>
+                  <option value="Aoede">Ustadzah — Lembut &amp; Jelas (Wanita)</option>
+                </select>
+
+                <select
+                  id="tts-style-select"
+                  class="sm:col-span-4 px-3 py-2 rounded-xl border border-[#B9DEC9] bg-white text-xs font-medium text-slate-800 outline-none focus:ring-2 focus:ring-emerald-600"
+                >
+                  <option value="kajian" selected>Majelis Ilmu (Natural &amp; Hidup)</option>
+                  <option value="murattal">Tegas &amp; Khidmat (Makhraj Kuat)</option>
+                  <option value="lambat">Talaqqi (Tempo Perlahan)</option>
+                </select>
+
+                <button
+                  type="button"
+                  id="btn-generate-tts"
+                  onclick="generateCorrectAnswerAudio()"
+                  class="sm:col-span-3 py-2 px-3 rounded-xl bg-[#0F3D2E] hover:bg-[#165440] text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+                >
+                  <i class="fa-solid fa-play"></i>
+                  <span>Putar Suara Baku</span>
+                </button>
+              </div>
+
+              <!-- Loading Audio -->
+              <div id="tts-loading" class="hidden items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white/80 border border-[#CBE5D6] text-xs font-semibold text-[#0F3D2E]">
+                <div class="flex items-center gap-1 h-4">
+                  <span class="w-1 h-3 bg-emerald-700 rounded-full wave-bar" style="animation-delay:0s"></span>
+                  <span class="w-1 h-4 bg-emerald-700 rounded-full wave-bar" style="animation-delay:0.15s"></span>
+                  <span class="w-1 h-2.5 bg-emerald-700 rounded-full wave-bar" style="animation-delay:0.3s"></span>
+                  <span class="w-1 h-4 bg-emerald-700 rounded-full wave-bar" style="animation-delay:0.45s"></span>
+                </div>
+                <span>Menyintesis suara Qari sesuai harokat i'rab...</span>
+              </div>
+
+              <!-- Pemutar Audio & Unduh -->
+              <div id="tts-player-wrap" class="hidden bg-white rounded-xl border border-[#CBE5D6] p-3 space-y-2.5">
+                <audio id="tts-audio-player" controls class="w-full h-9"></audio>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <div class="flex items-center gap-2">
+                    <span id="tts-meta-info" class="text-[11px] font-medium text-emerald-900">Durasi: 00:00</span>
+                    <select
+                      id="tts-speed-select"
+                      onchange="applyTtsPlaybackSpeed(parseFloat(this.value))"
+                      class="px-2 py-1 rounded-lg border border-emerald-200 bg-emerald-50 text-[11px] font-bold text-emerald-900 outline-none"
+                    >
+                      <option value="0.85">0.85x (Talaqqi)</option>
+                      <option value="1.0" selected>1.0x (Normal)</option>
+                      <option value="1.15">1.15x (Cepat)</option>
+                    </select>
+                  </div>
+
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      id="btn-dl-mp3"
+                      onclick="downloadTtsAudio('mp3')"
+                      class="px-3 py-1.5 rounded-lg bg-[#0F3D2E] hover:bg-[#165440] text-white text-[11px] font-bold transition flex items-center gap-1 cursor-pointer"
+                    >
+                      <i class="fa-solid fa-download"></i>
+                      <span>Unduh MP3</span>
+                    </button>
+                    <button
+                      type="button"
+                      id="btn-dl-wav"
+                      onclick="downloadTtsAudio('wav')"
+                      class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold transition flex items-center gap-1 cursor-pointer"
+                    >
+                      <i class="fa-solid fa-download"></i>
+                      <span>Unduh WAV</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. KOLOM JAWABAN ANDA (CARA BACA BERDASARKAN REKAMAN) -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+            JAWABAN ANDA (CARA BACA BERDASARKAN REKAMAN)
+          </label>
+          <div class="rounded-xl bg-[#F5F4F0] border border-[#E2DFD7] p-4 sm:p-5 space-y-2.5">
+            <div
+              id="eval-user-arabic"
+              dir="rtl"
+              class="arabic-display text-slate-900 text-right"
+            ></div>
+            <div class="pt-2 border-t border-[#E2DFD7]">
+              <p id="eval-user-latin" class="text-xs sm:text-sm italic text-slate-600"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. KOLOM SKOR & EVALUASI -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+              SKOR &amp; EVALUASI
+            </label>
+            <div id="sheet-sync-badge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+              <i class="fa-solid fa-database"></i>
+              <span>Tersimpan di perangkat</span>
+            </div>
+          </div>
+          <div class="rounded-xl bg-[#FDF6E7] border border-[#F1DFB6] p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-baseline gap-1.5">
+                <span id="eval-score-number" class="text-3xl sm:text-4xl font-extrabold text-[#0F3D2E]">0</span>
+                <span class="text-lg sm:text-xl font-bold text-[#0F3D2E]/70">/ 100</span>
+              </div>
+              <span id="eval-student-badge" class="hidden text-xs font-bold text-[#0D1E32] bg-white/90 border border-[#E5D3A3] px-3 py-1 rounded-full">
+                <i class="fa-solid fa-user-check text-amber-700 mr-1"></i>
+                <span id="eval-student-name-label"></span>
+              </span>
+            </div>
+            <p id="eval-summary-text" class="text-sm sm:text-base text-slate-800 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- 4. ANALISIS I'RAB PER KATA -->
+        <div class="pt-2">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">
+              ANALISIS I'RAB PER KATA
+            </h3>
+          </div>
+          <div id="eval-word-breakdown" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-[#E5E2D9] py-4 px-4 text-center text-xs text-slate-500">
+    <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-center gap-3">
+      <span>Ruang Ilmu Syariah &bull; Sarana Latihan Membaca Kitab Gundul</span>
+      <span class="text-slate-300">|</span>
+      <button
+        type="button"
+        onclick="openApiKeyModal()"
+        class="inline-flex items-center gap-1.5 text-slate-600 hover:text-[#0D1E32] font-semibold underline decoration-amber-400 underline-offset-2 transition cursor-pointer"
+      >
+        <i class="fa-solid fa-key text-amber-600"></i>
+        <span>API Key Pribadi</span>
+      </button>
+      <span class="text-slate-300">|</span>
+      <button
+        type="button"
+        onclick="openSpreadsheetModal()"
+        class="inline-flex items-center gap-1.5 text-slate-600 hover:text-[#0D1E32] font-semibold underline decoration-amber-400 underline-offset-2 transition cursor-pointer"
+      >
+        <i class="fa-solid fa-table text-emerald-700"></i>
+        <span>Koneksi Spreadsheet</span>
+        <span id="footer-sheet-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL API KEY GEMINI PRIBADI PER USER ==================== -->
+  <div id="apikey-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-[#E5E2D9] shadow-2xl max-w-md w-full overflow-hidden">
+      <div class="ris-header-bg px-5 py-4 flex items-center justify-between text-white border-b border-amber-500/20">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-key text-amber-400 text-lg"></i>
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-amber-200">API Key Gemini Pribadi</h3>
+            <p class="text-[11px] text-slate-300">Cukup 1x input &bull; Tersimpan permanen di perangkat Anda</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="closeApiKeyModal()"
+          class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs text-slate-700">
+        <div class="rounded-xl bg-amber-50/90 border border-amber-200 p-3 text-[11px] text-amber-950 leading-relaxed">
+          <i class="fa-solid fa-shield-halved text-amber-700 mr-1"></i>
+          API Key disimpan di browser perangkat Anda. Saat mengoreksi atau membuat suara, key diteruskan lewat server aplikasi ini ke Google dan tidak disimpan di server. Jangan bagikan key kepada siapa pun. Khusus pengguna berusia 18 tahun ke atas.
+        </div>
+
+        <div>
+          <label for="personal-apikey-input" class="block font-bold text-slate-800 mb-1.5">
+            Masukkan Gemini API Key Anda
+          </label>
+          <div class="relative">
+            <input
+              type="password"
+              id="personal-apikey-input"
+              placeholder="AIzaSy..."
+              autocomplete="off"
+              class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-[#D8D4C8] focus:border-[#0D1E32] outline-none bg-[#FCFCFA] text-slate-900 text-xs font-mono"
+            />
+            <button
+              type="button"
+              onclick="toggleApiKeyVisibility()"
+              class="absolute inset-y-0 right-0 px-3 text-slate-500 hover:text-slate-800 cursor-pointer"
+              title="Tampilkan / Sembunyikan API Key"
+            >
+              <i id="apikey-eye-icon" class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1.5">
+            Belum punya? Klik untuk membuat key dengan akun Google Anda:
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-amber-800 font-bold underline">
+              Google AI Studio
+            </a>.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button
+            type="button"
+            onclick="clearPersonalApiKey()"
+            class="px-3.5 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 font-semibold transition cursor-pointer"
+          >
+            Hapus Key
+          </button>
+          <button
+            type="button"
+            onclick="savePersonalApiKey()"
+            class="px-5 py-2 rounded-xl bg-[#0D1E32] hover:bg-[#162F4D] text-white font-bold shadow-sm transition cursor-pointer"
+          >
+            <i class="fa-solid fa-check text-amber-400 mr-1"></i> Simpan Permanen
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KONEKSI GOOGLE SPREADSHEET ==================== -->
+  <div id="spreadsheet-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-[#E5E2D9] shadow-2xl max-w-lg w-full overflow-hidden">
+      <div class="ris-header-bg px-5 py-4 flex items-center justify-between text-white border-b border-amber-500/20">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-file-excel text-emerald-400 text-lg"></i>
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-amber-200">Koneksi Google Spreadsheet</h3>
+            <p class="text-[11px] text-slate-300">Kirim otomatis Nama, Skor &amp; Evaluasi ke Sheets Anda</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="closeSpreadsheetModal()"
+          class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto text-xs text-slate-700">
+        <!-- Input URL Web App Apps Script -->
+        <div>
+          <label for="webhook-url-input" class="block font-bold text-slate-800 mb-1.5">
+            URL Web App Google Apps Script (Tertanam Permanen)
+          </label>
+          <input
+            type="url"
+            id="webhook-url-input"
+            placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-[#D8D4C8] focus:border-[#0D1E32] outline-none bg-[#FCFCFA] text-slate-900 text-xs font-mono"
+          />
+          <p class="text-[11px] text-emerald-800 mt-1.5 leading-relaxed font-medium">
+            <i class="fa-solid fa-circle-check mr-1"></i> URL Spreadsheet pribadi Anda sudah tertanam permanen. Siapapun yang memakai link Share Gemini Canvas ini akan otomatis mengirim rekap nilai ke Spreadsheet Anda.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onclick="saveSpreadsheetWebhookUrl()"
+            class="px-4 py-2 rounded-xl bg-[#0F3D2E] hover:bg-[#165440] text-white font-bold transition cursor-pointer"
+          >
+            <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Koneksi
+          </button>
+          <button
+            type="button"
+            onclick="testSpreadsheetConnection()"
+            class="px-4 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-950 border border-sky-300 font-bold transition cursor-pointer"
+          >
+            <i class="fa-solid fa-paper-plane mr-1"></i> Tes Kirim Data
+          </button>
+          <button
+            type="button"
+            onclick="copyShareableLinkWithSheet()"
+            class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-bold transition cursor-pointer"
+          >
+            <i class="fa-solid fa-link mr-1"></i> Salin Link Siap Bagi
+          </button>
+        </div>
+
+        <!-- Panduan Singkat Kode Apps Script -->
+        <details class="rounded-xl border border-[#E5E2D9] bg-[#FAF9F5] p-3">
+          <summary class="font-bold text-slate-800 cursor-pointer select-none">
+            Lihat Kode Google Apps Script untuk Spreadsheet Anda
+          </summary>
+          <div class="mt-2.5 space-y-2">
+            <p class="text-[11px] text-slate-600 leading-relaxed">
+              Buka Google Spreadsheet Anda &rarr; <strong>Ekstensi &gt; Apps Script</strong> &rarr; tempel kode di bawah pada <code>Kode.gs</code> &rarr; <strong>Terapkan &gt; Deployment baru &gt; Aplikasi web</strong> (Akses: <em>Siapa saja</em>):
+            </p>
+            <div class="relative">
+              <pre id="apps-script-snippet" class="p-3 rounded-lg bg-slate-900 text-emerald-300 text-[10px] font-mono overflow-x-auto leading-relaxed">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["Waktu", "Nama Lengkap", "Teks Kitab", "Jawaban Benar", "Bacaan Peserta", "Skor", "Ringkasan Evaluasi"]);
+    sheet.getRange(1, 1, 1, 7).setFontWeight("bold").setBackground("#ECF6F0");
+  }
+  var raw = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
+  var data = JSON.parse(raw);
+  sheet.appendRow([
+    data.waktu || new Date().toLocaleString("id-ID"),
+    data.nama || "-",
+    data.teks_kitab || "",
+    data.jawaban_benar || "",
+    data.bacaan_siswa || "",
+    data.skor !== undefined ? data.skor : 0,
+    data.evaluasi || ""
+  ]);
+  SpreadsheetApp.flush();
+  return ContentService.createTextOutput(JSON.stringify({ status: "ok" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+              <button
+                type="button"
+                onclick="copyAppsScriptCode()"
+                class="mt-2 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-semibold transition cursor-pointer"
+              >
+                <i class="fa-regular fa-copy mr-1"></i> Salin Kode Apps Script
+              </button>
+            </div>
+          </div>
+        </details>
+
+        <!-- Cadangan Rekap Lokal & Unduh CSV -->
+        <div class="pt-3 border-t border-[#EFECE4] flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="font-bold text-slate-800">Rekap Tersimpan Lokal:</span>
+            <span id="local-history-count" class="font-mono text-emerald-800 font-bold ml-1">0 data</span>
+          </div>
+          <button
+            type="button"
+            onclick="downloadLocalHistoryCsv()"
+            class="px-3.5 py-1.5 rounded-xl bg-[#0D1E32] hover:bg-[#162F4D] text-white font-bold transition cursor-pointer"
+          >
+            <i class="fa-solid fa-file-csv text-amber-400 mr-1"></i> Unduh Rekap CSV
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION ENGINE ==================== -->
+  <script>
+    // URL Web App Google Apps Script tertanam permanen untuk semua peserta:
+    const DEFAULT_SPREADSHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxg2mBGoHHlEDYvc206g3is2Fkr14T139b1pOjQinUfWtgyARVkYPessHBYCJOv-R0mOA/exec";
+
+    const API_KEY_STORAGE_KEY = "ris_personal_gemini_api_key_v1";
+    const WEBHOOK_STORAGE_KEY = "ris_spreadsheet_webhook_url";
+    const HISTORY_STORAGE_KEY = "ris_evaluation_history_v1";
+    const STORAGE_KEY = "ris_qiraah_state_v6";
+    const WINDOW_NAME_PREFIX = "__RIS_STATE_START__";
+    const WINDOW_NAME_SUFFIX = "__RIS_STATE_END__";
+    const IDB_NAME = "RuangIlmuSyariahDB";
+    const IDB_STORE = "AppStateStore";
+
+    const appState = {
+      personalApiKey: "",
+      studentName: "",
+      draftText: "",
+      savedText: "",
+      fontSize: 16,
+      kitabKuning: false,
+      isRecording: false,
+      isEvaluating: false,
+      activeMicStream: null,
+      micRequestPromise: null,
+      micInitAttempted: false,
+      mediaRecorder: null,
+      audioChunks: [],
+      recordingStartTime: 0,
+      recordingTimerInterval: null,
+      lastEvaluation: null,
+      ttsPcm16: null,
+      ttsSampleRate: 24000,
+      ttsSpeed: 1.0,
+      ttsCurrentUrl: null
+    };
+
+    // ==================== NOTIFIKASI TOAST ====================
+    function showToast(message, type) {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+
+      const el = document.createElement("div");
+      let colors = "bg-slate-900 text-white border-slate-700";
+      let icon = "fa-circle-info text-amber-400";
+      if (type === "success") {
+        colors = "bg-[#0F3D2E] text-white border-emerald-700";
+        icon = "fa-circle-check text-emerald-300";
+      } else if (type === "error") {
+        colors = "bg-red-900 text-white border-red-700";
+        icon = "fa-circle-exclamation text-red-300";
+      }
+
+      el.className = "pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-xs font-medium transition-all duration-300 " + colors;
+      el.innerHTML = '<i class="fa-solid ' + icon + ' text-sm shrink-0"></i><span>' + escapeHtml(message) + "</span>";
+      container.appendChild(el);
+
+      setTimeout(function () {
+        el.style.opacity = "0";
+        setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 300);
+      }, 3400);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function isOpaqueOrigin() {
+      try {
+        return !window.origin || window.origin === "null" || window.location.protocol === "about:";
+      } catch (e) {
+        return true;
+      }
+    }
+
+    // ==================== INDEXEDDB & MULTI-LAYER PERSISTENCE ====================
+    function openStateDB() {
+      return new Promise(function (resolve, reject) {
+        if (isOpaqueOrigin() || !window.indexedDB) {
+          reject(new Error("IDB unavailable"));
+          return;
+        }
+        try {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = function (e) {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = function (e) { resolve(e.target.result); };
+          req.onerror = function (e) { reject(e.target.error); };
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function saveToIndexedDB(payload, keyOverride) {
+      openStateDB()
+        .then(function (db) {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).put(payload, keyOverride || STORAGE_KEY);
+        })
+        .catch(function () {});
+    }
+
+    function loadFromIndexedDB(keyOverride) {
+      return openStateDB()
+        .then(function (db) {
+          return new Promise(function (resolve) {
+            try {
+              const tx = db.transaction(IDB_STORE, "readonly");
+              const req = tx.objectStore(IDB_STORE).get(keyOverride || STORAGE_KEY);
+              req.onsuccess = function () { resolve(req.result || null); };
+              req.onerror = function () { resolve(null); };
+            } catch (e) {
+              resolve(null);
+            }
+          });
+        })
+        .catch(function () { return null; });
+    }
+
+    // ==================== PENYIMPANAN PERMANEN API KEY PRIBADI PER USER ====================
+    function restorePersonalApiKey() {
+      let foundKey = "";
+      if (!isOpaqueOrigin()) {
+        try {
+          const lsKey = (localStorage.getItem(API_KEY_STORAGE_KEY) || "").trim();
+          if (lsKey) foundKey = lsKey;
+        } catch (e) {}
+
+        if (!foundKey) {
+          try {
+            const cookieMatch = document.cookie.match(new RegExp("(?:^|; )" + API_KEY_STORAGE_KEY + "=([^;]*)"));
+            if (cookieMatch && cookieMatch[1]) {
+              foundKey = decodeURIComponent(cookieMatch[1]).trim();
+            }
+          } catch (e) {}
+        }
+
+        loadFromIndexedDB(API_KEY_STORAGE_KEY).then(function (idbKey) {
+          if (idbKey && typeof idbKey === "string" && idbKey.trim() && !appState.personalApiKey) {
+            appState.personalApiKey = idbKey.trim();
+            try { localStorage.setItem(API_KEY_STORAGE_KEY, appState.personalApiKey); } catch (e) {}
+            updateApiKeyBadgeIndicator();
+          }
+        });
+      }
+
+      if (foundKey) {
+        appState.personalApiKey = foundKey;
+      }
+      updateApiKeyBadgeIndicator();
+    }
+
+    function persistPersonalApiKey(key) {
+      const cleanKey = (key || "").trim();
+      appState.personalApiKey = cleanKey;
+
+      if (!isOpaqueOrigin()) {
+        try {
+          if (cleanKey) {
+            localStorage.setItem(API_KEY_STORAGE_KEY, cleanKey);
+          } else {
+            localStorage.removeItem(API_KEY_STORAGE_KEY);
+          }
+        } catch (e) {}
+
+        try {
+          if (cleanKey) {
+            document.cookie = API_KEY_STORAGE_KEY + "=" + encodeURIComponent(cleanKey) + "; path=/; max-age=31536000; SameSite=Lax";
+          } else {
+            document.cookie = API_KEY_STORAGE_KEY + "=; path=/; max-age=0; SameSite=Lax";
+          }
+        } catch (e) {}
+
+        saveToIndexedDB(cleanKey, API_KEY_STORAGE_KEY);
+      }
+
+      updateApiKeyBadgeIndicator();
+    }
+
+    function getActiveGeminiApiKey() {
+      return (appState.personalApiKey || "").trim();
+    }
+
+    function updateApiKeyBadgeIndicator() {
+      const dot = document.getElementById("header-apikey-dot");
+      if (dot) {
+        dot.className = appState.personalApiKey
+          ? "w-2 h-2 rounded-full bg-emerald-400"
+          : "w-2 h-2 rounded-full bg-amber-400";
+      }
+    }
+
+    function openApiKeyModal() {
+      const modal = document.getElementById("apikey-modal");
+      const input = document.getElementById("personal-apikey-input");
+      if (input) {
+        input.value = appState.personalApiKey || "";
+        input.type = "password";
+      }
+      const eyeIcon = document.getElementById("apikey-eye-icon");
+      if (eyeIcon) eyeIcon.className = "fa-regular fa-eye";
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closeApiKeyModal() {
+      const modal = document.getElementById("apikey-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function toggleApiKeyVisibility() {
+      const input = document.getElementById("personal-apikey-input");
+      const eyeIcon = document.getElementById("apikey-eye-icon");
+      if (!input) return;
+      if (input.type === "password") {
+        input.type = "text";
+        if (eyeIcon) eyeIcon.className = "fa-regular fa-eye-slash";
+      } else {
+        input.type = "password";
+        if (eyeIcon) eyeIcon.className = "fa-regular fa-eye";
+      }
+    }
+
+    function savePersonalApiKey() {
+      const input = document.getElementById("personal-apikey-input");
+      const val = input ? input.value.trim() : "";
+      if (!val) {
+        showToast("Silakan tempelkan API Key Gemini Anda terlebih dahulu.", "error");
+        return;
+      }
+      persistPersonalApiKey(val);
+      closeApiKeyModal();
+      showToast("API Key Gemini pribadi tersimpan permanen di perangkat Anda!", "success");
+    }
+
+    function clearPersonalApiKey() {
+      persistPersonalApiKey("");
+      const input = document.getElementById("personal-apikey-input");
+      if (input) input.value = "";
+      showToast("API Key pribadi dihapus dari perangkat ini.", "info");
+    }
+
+    function persistStateNow() {
+      const payload = {
+        studentName: appState.studentName || "",
+        draftText: appState.draftText || "",
+        savedText: appState.savedText || "",
+        fontSize: appState.fontSize || 16,
+        kitabKuning: !!appState.kitabKuning,
+        ts: Date.now()
+      };
+      const json = JSON.stringify(payload);
+
+      if (!isOpaqueOrigin()) {
+        try { sessionStorage.setItem(STORAGE_KEY, json); } catch (e) {}
+        try { localStorage.setItem(STORAGE_KEY, json); } catch (e) {}
+        try {
+          const currentHist = (history.state && typeof history.state === "object") ? history.state : {};
+          history.replaceState(Object.assign({}, currentHist, { [STORAGE_KEY]: payload }), "");
+        } catch (e) {}
+        try {
+          if (payload.savedText && payload.savedText.length <= 2000) {
+            const encoded = encodeURIComponent(json);
+            document.cookie = STORAGE_KEY + "=" + encoded + "; path=/; max-age=86400; SameSite=Lax";
+          }
+        } catch (e) {}
+        saveToIndexedDB(payload);
+      }
+
+      try {
+        const existingName = window.name || "";
+        const cleanedName = existingName.replace(
+          new RegExp(WINDOW_NAME_PREFIX + "[\\s\\S]*?" + WINDOW_NAME_SUFFIX),
+          ""
+        );
+        window.name = cleanedName + WINDOW_NAME_PREFIX + json + WINDOW_NAME_SUFFIX;
+      } catch (e) {}
+    }
+
+    function readSyncPersistedCandidates() {
+      const candidates = [];
+      try {
+        const wn = window.name || "";
+        const sIdx = wn.indexOf(WINDOW_NAME_PREFIX);
+        const eIdx = wn.indexOf(WINDOW_NAME_SUFFIX);
+        if (sIdx !== -1 && eIdx > sIdx) {
+          const raw = wn.substring(sIdx + WINDOW_NAME_PREFIX.length, eIdx);
+          candidates.push(JSON.parse(raw));
+        }
+      } catch (e) {}
+
+      if (!isOpaqueOrigin()) {
+        try {
+          if (history.state && history.state[STORAGE_KEY]) {
+            candidates.push(history.state[STORAGE_KEY]);
+          }
+        } catch (e) {}
+        try {
+          const ss = sessionStorage.getItem(STORAGE_KEY);
+          if (ss) candidates.push(JSON.parse(ss));
+        } catch (e) {}
+        try {
+          const ls = localStorage.getItem(STORAGE_KEY);
+          if (ls) candidates.push(JSON.parse(ls));
+        } catch (e) {}
+        try {
+          const cookieMatch = document.cookie.match(new RegExp("(?:^|; )" + STORAGE_KEY + "=([^;]*)"));
+          if (cookieMatch && cookieMatch[1]) {
+            candidates.push(JSON.parse(decodeURIComponent(cookieMatch[1])));
+          }
+        } catch (e) {}
+      }
+      return candidates;
+    }
+
+    function applyRecoveredData(best) {
+      if (!best || typeof best !== "object") return;
+
+      if (best.studentName && !appState.studentName) {
+        appState.studentName = best.studentName;
+      }
+      if (best.savedText && !appState.savedText) {
+        appState.savedText = best.savedText;
+      }
+      if (best.draftText && !appState.draftText) {
+        appState.draftText = best.draftText;
+      } else if (appState.savedText && !appState.draftText) {
+        appState.draftText = appState.savedText;
+      }
+      if (best.fontSize) {
+        appState.fontSize = best.fontSize;
+      }
+      if (typeof best.kitabKuning === "boolean") {
+        appState.kitabKuning = best.kitabKuning;
+      }
+
+      const nameEl = document.getElementById("student-name-input");
+      if (nameEl && !nameEl.value && appState.studentName) {
+        nameEl.value = appState.studentName;
+      }
+      const inputEl = document.getElementById("arabic-input");
+      if (inputEl && !inputEl.value && (appState.draftText || appState.savedText)) {
+        inputEl.value = appState.draftText || appState.savedText;
+      }
+      updateInputStats();
+      ensureSavedTextIntact();
+    }
+
+    function restorePersistedState() {
+      const candidates = readSyncPersistedCandidates();
+      if (candidates.length > 0) {
+        candidates.sort(function (a, b) {
+          const scoreA = (a && a.savedText ? 10 : 0) + (a && a.draftText ? 5 : 0);
+          const scoreB = (b && b.savedText ? 10 : 0) + (b && b.draftText ? 5 : 0);
+          if (scoreB !== scoreA) return scoreB - scoreA;
+          return (b && b.ts ? b.ts : 0) - (a && a.ts ? a.ts : 0);
+        });
+        applyRecoveredData(candidates[0]);
+      }
+
+      loadFromIndexedDB().then(function (idbData) {
+        if (idbData) {
+          applyRecoveredData(idbData);
+        }
+      });
+    }
+
+    function ensureSavedTextIntact() {
+      const nameEl = document.getElementById("student-name-input");
+      if (nameEl && !nameEl.value.trim() && appState.studentName) {
+        nameEl.value = appState.studentName;
+      }
+
+      const targetSaved = appState.savedText;
+      if (!targetSaved) return;
+
+      const readingSec = document.getElementById("reading-section");
+      const readingDisplay = document.getElementById("arabic-reading-display");
+      const inputEl = document.getElementById("arabic-input");
+
+      if (inputEl && !inputEl.value.trim()) {
+        inputEl.value = appState.draftText || targetSaved;
+        updateInputStats();
+      }
+      if (readingSec && readingSec.classList.contains("hidden")) {
+        readingSec.classList.remove("hidden");
+      }
+      if (readingDisplay && readingDisplay.textContent !== targetSaved) {
+        readingDisplay.textContent = targetSaved;
+        applyArabicTypographySettings();
+      }
+    }
+
+    // ==================== INPUT & PENYIMPANAN TEKS ARAB ====================
+    function updateInputStats() {
+      const inputEl = document.getElementById("arabic-input");
+      const overlay = document.getElementById("placeholder-overlay");
+      const countEl = document.getElementById("char-count");
+      if (!inputEl) return;
+
+      const val = inputEl.value || "";
+      if (overlay) {
+        if (val.length > 0) {
+          overlay.classList.add("hidden");
+        } else {
+          overlay.classList.remove("hidden");
+        }
+      }
+      if (countEl) {
+        countEl.textContent = val.length.toLocaleString("id-ID") + " karakter";
+      }
+    }
+
+    function handleStudentNameInput() {
+      const nameEl = document.getElementById("student-name-input");
+      if (!nameEl) return;
+      appState.studentName = nameEl.value;
+      if (nameEl.value.trim()) {
+        nameEl.classList.remove("border-red-500", "ring-2", "ring-red-200");
+      }
+      persistStateNow();
+    }
+
+    function validateMandatoryStudentName() {
+      const nameEl = document.getElementById("student-name-input");
+      const currentName = ((nameEl ? nameEl.value : appState.studentName) || "").trim();
+      if (!currentName) {
+        showToast("Nama Lengkap wajib diisi terlebih dahulu sebelum melanjutkan.", "error");
+        if (nameEl) {
+          nameEl.classList.add("border-red-500", "ring-2", "ring-red-200");
+          nameEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          nameEl.focus();
+        }
+        return false;
+      }
+      appState.studentName = currentName;
+      return true;
+    }
+
+    function handleArabicInput() {
+      const inputEl = document.getElementById("arabic-input");
+      if (!inputEl) return;
+      appState.draftText = inputEl.value;
+      updateInputStats();
+      persistStateNow();
+    }
+
+    function handleArabicPaste(event) {
+      const inputEl = document.getElementById("arabic-input");
+      if (!inputEl) return;
+
+      const clipboard = event.clipboardData || window.clipboardData;
+      if (clipboard) {
+        const pastedText = clipboard.getData("text/plain") || clipboard.getData("text");
+        if (pastedText) {
+          event.preventDefault();
+          const start = inputEl.selectionStart || 0;
+          const end = inputEl.selectionEnd || 0;
+          const current = inputEl.value || "";
+          const nextValue = current.substring(0, start) + pastedText + current.substring(end);
+          inputEl.value = nextValue;
+          const newCursor = start + pastedText.length;
+          inputEl.setSelectionRange(newCursor, newCursor);
+          appState.draftText = nextValue;
+          updateInputStats();
+          persistStateNow();
+          return;
+        }
+      }
+
+      setTimeout(function () {
+        appState.draftText = inputEl.value;
+        updateInputStats();
+        persistStateNow();
+      }, 0);
+    }
+
+    async function quickPasteFromClipboard() {
+      const inputEl = document.getElementById("arabic-input");
+      if (!inputEl) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const clipText = await navigator.clipboard.readText();
+          if (clipText && clipText.trim()) {
+            inputEl.value = clipText;
+            appState.draftText = clipText;
+            updateInputStats();
+            saveArabicTextForReading();
+            return;
+          }
+        }
+        inputEl.focus();
+        showToast("Silakan tekan Tempel (Paste) pada kotak teks di bawah.", "info");
+      } catch (err) {
+        inputEl.focus();
+        showToast("Silakan tempel teks langsung di dalam kotak input.", "info");
+      }
+    }
+
+    function stripArabicDiacritics() {
+      const inputEl = document.getElementById("arabic-input");
+      if (!inputEl || !inputEl.value.trim()) {
+        showToast("Tempelkan teks Arab terlebih dahulu.", "error");
+        return;
+      }
+      const cleaned = inputEl.value.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, "");
+      inputEl.value = cleaned;
+      appState.draftText = cleaned;
+      updateInputStats();
+      persistStateNow();
+      showToast("Seluruh harokat berhasil dihapus (teks digundulkan).", "success");
+    }
+
+    function clearAllText() {
+      const inputEl = document.getElementById("arabic-input");
+      const readingSec = document.getElementById("reading-section");
+      const readingDisplay = document.getElementById("arabic-reading-display");
+      const evalSec = document.getElementById("evaluation-section");
+
+      appState.draftText = "";
+      appState.savedText = "";
+      if (inputEl) inputEl.value = "";
+      if (readingDisplay) readingDisplay.textContent = "";
+      if (readingSec) readingSec.classList.add("hidden");
+      if (evalSec) evalSec.classList.add("hidden");
+
+      updateInputStats();
+      persistStateNow();
+      showToast("Lembar teks telah dibersihkan.", "info");
+    }
+
+    function saveArabicTextForReading() {
+      if (!validateMandatoryStudentName()) return;
+
+      const inputEl = document.getElementById("arabic-input");
+      const rawVal = inputEl ? inputEl.value : appState.draftText;
+      const trimmed = (rawVal || "").trim();
+
+      if (!trimmed) {
+        showToast("Silakan tempelkan teks Arab terlebih dahulu sebelum menyimpan.", "error");
+        if (inputEl) inputEl.focus();
+        return;
+      }
+
+      appState.draftText = rawVal;
+      appState.savedText = trimmed;
+      persistStateNow();
+
+      const readingSec = document.getElementById("reading-section");
+      const readingDisplay = document.getElementById("arabic-reading-display");
+      if (readingDisplay) {
+        readingDisplay.textContent = trimmed;
+      }
+      if (readingSec) {
+        readingSec.classList.remove("hidden");
+      }
+      applyArabicTypographySettings();
+      showToast("Teks berhasil disimpan! Silakan baca melalui mikrofon.", "success");
+
+      if (readingSec) {
+        readingSec.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function applyArabicTypographySettings() {
+      const displayEl = document.getElementById("arabic-reading-display");
+      const boxEl = document.getElementById("reading-box");
+      const sizeLabel = document.getElementById("font-size-label");
+      const kitabBtn = document.getElementById("btn-kitab-kuning");
+
+      if (displayEl) {
+        displayEl.style.fontSize = appState.fontSize + "px";
+      }
+      if (sizeLabel) {
+        sizeLabel.textContent = appState.fontSize + "px";
+      }
+      if (boxEl) {
+        if (appState.kitabKuning) {
+          boxEl.classList.add("kitab-kuning-paper");
+        } else {
+          boxEl.classList.remove("kitab-kuning-paper");
+        }
+      }
+      if (kitabBtn) {
+        if (appState.kitabKuning) {
+          kitabBtn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-500 bg-amber-200 text-amber-950 text-xs font-bold transition cursor-pointer";
+        } else {
+          kitabBtn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold transition cursor-pointer";
+        }
+      }
+    }
+
+    function changeArabicFontSize(delta) {
+      const next = Math.min(32, Math.max(14, (appState.fontSize || 16) + delta));
+      appState.fontSize = next;
+      applyArabicTypographySettings();
+      persistStateNow();
+    }
+
+    function toggleKitabKuning() {
+      appState.kitabKuning = !appState.kitabKuning;
+      applyArabicTypographySettings();
+      persistStateNow();
+    }
+
+    function scrollToReadingSheet() {
+      const readingSec = document.getElementById("reading-section");
+      if (readingSec) {
+        readingSec.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    // ==================== KONTROL MIKROFON TUNGGAL ANTI-HILANG ====================
+
+
+
+    function initMicrophoneOnOpen() {}
+
+    // Apps Script memblokir mikrofon langsung, jadi memakai perekam bawaan HP / berkas audio
+    async function acquireMicrophoneStream() {
+      if (appState.activeMicStream && appState.activeMicStream.active) {
+        const liveTracks = appState.activeMicStream.getAudioTracks().filter(function (t) {
+          return t.readyState === "live";
+        });
+        if (liveTracks.length > 0) {
+          return appState.activeMicStream;
+        }
+      }
+
+      if (appState.micRequestPromise) {
+        return await appState.micRequestPromise;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error("Browser tidak mendukung akses mikrofon.");
+      }
+
+      persistStateNow();
+
+      appState.micRequestPromise = navigator.mediaDevices
+        .getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          }
+        })
+        .then(function (stream) {
+          appState.activeMicStream = stream;
+          appState.micRequestPromise = null;
+          ensureSavedTextIntact();
+          return stream;
+        })
+        .catch(function (err) {
+          appState.micRequestPromise = null;
+          ensureSavedTextIntact();
+          throw err;
+        });
+
+      return await appState.micRequestPromise;
+    }
+    function markMicrophoneReadyUI() {
+      const badge = document.getElementById("mic-status-badge");
+      if (badge && !appState.isRecording) {
+        badge.innerHTML =
+          '<i class="fa-solid fa-circle-check text-emerald-400"></i>' +
+          "<span>Mikrofon aktif &amp; siap digunakan — tekan tombol di bawah untuk mulai membaca</span>";
+      }
+    }
+    function stopMicrophoneRecording() {
+      if (!appState.isRecording) return;
+      appState.isRecording = false;
+
+      if (appState.recordingTimerInterval) {
+        clearInterval(appState.recordingTimerInterval);
+        appState.recordingTimerInterval = null;
+      }
+
+      updateRecordingUI(false);
+
+      if (appState.mediaRecorder && appState.mediaRecorder.state !== "inactive") {
+        appState.mediaRecorder.stop();
+      }
+    }
+    async function startMicrophoneRecording() {
+      if (!validateMandatoryStudentName()) return;
+
+      if (!appState.savedText) {
+        saveArabicTextForReading();
+        if (!appState.savedText) return;
+      }
+
+      persistStateNow();
+
+      try {
+        const stream = await acquireMicrophoneStream();
+        stream.getAudioTracks().forEach(function (track) {
+          track.enabled = true;
+        });
+
+        ensureSavedTextIntact();
+
+        if (typeof MediaRecorder === "undefined") {
+          throw new Error("MediaRecorder tidak didukung di browser ini.");
+        }
+
+        let mimeType = "";
+        if (MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) {
+          mimeType = "audio/webm;codecs=opus";
+        } else if (MediaRecorder.isTypeSupported("audio/webm")) {
+          mimeType = "audio/webm";
+        } else if (MediaRecorder.isTypeSupported("audio/mp4")) {
+          mimeType = "audio/mp4";
+        }
+
+        let recorder;
+        try {
+          recorder = mimeType
+            ? new MediaRecorder(stream, { mimeType: mimeType })
+            : new MediaRecorder(stream);
+        } catch (recErr) {
+          recorder = new MediaRecorder(stream);
+        }
+
+        appState.audioChunks = [];
+        appState.mediaRecorder = recorder;
+
+        recorder.ondataavailable = function (event) {
+          if (event.data && event.data.size > 0) {
+            appState.audioChunks.push(event.data);
+          }
+        };
+
+        recorder.onstop = function () {
+          stream.getAudioTracks().forEach(function (track) {
+            track.enabled = false;
+          });
+          const rawType = recorder.mimeType || "audio/webm";
+          const cleanMime = rawType.split(";")[0].trim() || "audio/webm";
+          const recordedBlob = new Blob(appState.audioChunks, {
+            type: cleanMime
+          });
+          if (recordedBlob.size < 400) {
+            showToast("Rekaman suara terlalu singkat. Silakan ulangi membaca teks.", "error");
+            return;
+          }
+          ubahKeWav(recordedBlob)
+            .then(function (w) { evaluateReadingWithAI(w, ""); })
+            .catch(function (e) { showToast(e.message === "PANJANG" ? "Rekaman maksimal 3 menit." : "Rekaman tidak terbaca, silakan ulangi.", "error"); });
+        };
+
+        recorder.start(250);
+        appState.isRecording = true;
+        appState.recordingStartTime = Date.now();
+
+        updateRecordingUI(true);
+        appState.recordingTimerInterval = setInterval(updateRecordingTimerDisplay, 500);
+      } catch (err) {
+        ensureSavedTextIntact();
+        showToast("Izin mikrofon diperlukan untuk merekam bacaan. Pastikan mikrofon diizinkan di browser.", "error");
+      }
+    }
+    function toggleMicrophoneRecording() {
+      if (appState.isRecording) stopMicrophoneRecording();
+      else startMicrophoneRecording();
+    }
+
+    async function handleAudioFile(input) {
+      const file = input.files && input.files[0];
+      input.value = "";
+      if (!file) return;
+      let wavBlob;
+      try {
+        wavBlob = await ubahKeWav(file);
+      } catch (e) {
+        showToast(e.message === "PANJANG" ? "Rekaman maksimal 3 menit." : "Format audio tidak terbaca. Gunakan m4a, mp3, atau wav.", "error");
+        return;
+      }
+      evaluateReadingWithAI(wavBlob, "");
+    }
+
+    async function ubahKeWav(file) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new Ctx();
+      const buf = await ctx.decodeAudioData(await file.arrayBuffer());
+      ctx.close();
+      if (buf.duration > 180) throw new Error("PANJANG");
+      const offline = new OfflineAudioContext(1, Math.ceil(buf.duration * 16000), 16000);
+      const node = offline.createBufferSource();
+      node.buffer = buf;
+      node.connect(offline.destination);
+      node.start();
+      const data = (await offline.startRendering()).getChannelData(0);
+      const pcm = new Int16Array(data.length);
+      for (let i = 0; i < data.length; i++) pcm[i] = Math.max(-1, Math.min(1, data[i])) * 32767;
+      return pcmToWav(pcm, 16000);
+    }
+
+    function wavKePcm(buffer) {
+      const v = new DataView(buffer);
+      let pos = 12, rate = 24000;
+      while (pos + 8 <= buffer.byteLength) {
+        const id = String.fromCharCode(v.getUint8(pos), v.getUint8(pos + 1), v.getUint8(pos + 2), v.getUint8(pos + 3));
+        const size = v.getUint32(pos + 4, true);
+        if (id === "fmt ") rate = v.getUint32(pos + 12, true);
+        if (id === "data") {
+          return { sampleRate: rate, pcm16: new Int16Array(buffer.slice(pos + 8, pos + 8 + size)) };
+        }
+        pos += 8 + size + (size % 2);
+      }
+      throw new Error("Format suara dari AI tidak dikenali.");
+    }
+
+    function panggilServer(fungsi, data) {
+      const apiKey = getActiveGeminiApiKey();
+      if (!apiKey) {
+        openApiKeyModal();
+        return Promise.reject(new Error("Isi API Key Gemini Anda terlebih dahulu."));
+      }
+      return new Promise(function (resolve, reject) {
+        google.script.run
+          .withSuccessHandler(resolve)
+          .withFailureHandler(function (err) {
+            const pesan = String((err && err.message) || err).replace(/^Error:\s*/, "");
+            if (/kode akses/i.test(pesan)) tampilkanGerbang(pesan);
+            if (/api key/i.test(pesan)) openApiKeyModal();
+            reject(new Error(pesan));
+          })[fungsi](Object.assign({ kode: appState.kodeAkses, apiKey: apiKey }, data));
+      });
+    }
+
+    function tampilkanGerbang(pesan) {
+      appState.kodeAkses = "";
+      try { localStorage.removeItem("ris_kode_akses"); } catch (e) {}
+      document.getElementById("gerbang-pesan").textContent = pesan || "";
+      document.getElementById("gerbang").style.display = "flex";
+    }
+
+    function masukAplikasi(event, kodeTersimpan) {
+      if (event) event.preventDefault();
+      const kode = (kodeTersimpan || document.getElementById("gerbang-kode").value).trim();
+      if (!kode) return;
+      const tombol = document.getElementById("gerbang-tombol");
+      const pesan = document.getElementById("gerbang-pesan");
+      tombol.disabled = true;
+      pesan.textContent = "Memeriksa kode...";
+      google.script.run
+        .withSuccessHandler(function () {
+          appState.kodeAkses = kode;
+          try { localStorage.setItem("ris_kode_akses", kode); } catch (e) {}
+          tombol.disabled = false;
+          pesan.textContent = "";
+          document.getElementById("gerbang").style.display = "none";
+        })
+        .withFailureHandler(function (err) {
+          tombol.disabled = false;
+          tampilkanGerbang(String((err && err.message) || err).replace(/^Error:\s*/, ""));
+        })
+        .cekKode(kode);
+    }
+
+    window.addEventListener("load", function () {
+      let kode = "";
+      try { kode = localStorage.getItem("ris_kode_akses") || ""; } catch (e) {}
+      if (kode) masukAplikasi(null, kode);
+    });
+
+
+
+    function updateRecordingUI(recording) {
+      const btn = document.getElementById("btn-record");
+      const icon = document.getElementById("record-btn-icon");
+      const text = document.getElementById("record-btn-text");
+      const indicator = document.getElementById("recording-indicator");
+      const timerEl = document.getElementById("recording-timer");
+
+      if (recording) {
+        if (btn) {
+          btn.className = "recording-pulse relative inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-full bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm shadow-lg transition cursor-pointer";
+        }
+        if (icon) icon.className = "fa-solid fa-stop text-base";
+        if (text) text.textContent = "Selesai & Koreksi Bacaan";
+        if (indicator) {
+          indicator.classList.remove("hidden");
+          indicator.classList.add("inline-flex");
+        }
+        if (timerEl) timerEl.textContent = "00:00";
+      } else {
+        if (btn) {
+          btn.className = "relative inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-sm shadow-lg transition cursor-pointer";
+        }
+        if (icon) icon.className = "fa-solid fa-microphone text-base";
+        if (text) text.textContent = "Mulai Rekam Bacaan";
+        if (indicator) {
+          indicator.classList.add("hidden");
+          indicator.classList.remove("inline-flex");
+        }
+      }
+    }
+
+    function updateRecordingTimerDisplay() {
+      const timerEl = document.getElementById("recording-timer");
+      if (!timerEl) return;
+      const elapsedSec = Math.floor((Date.now() - appState.recordingStartTime) / 1000);
+      const mins = String(Math.floor(elapsedSec / 60)).padStart(2, "0");
+      const secs = String(elapsedSec % 60).padStart(2, "0");
+      timerEl.textContent = mins + ":" + secs;
+    }
+
+    function toggleManualTranscriptBox() {
+      const box = document.getElementById("manual-transcript-box");
+      if (box) {
+        box.classList.toggle("hidden");
+      }
+    }
+
+    function submitManualTranscript() {
+      if (!validateMandatoryStudentName()) return;
+
+      const inputEl = document.getElementById("manual-transcript-input");
+      const val = inputEl ? inputEl.value.trim() : "";
+      if (!val) {
+        showToast("Silakan ketik bacaan berharokat terlebih dahulu.", "error");
+        return;
+      }
+      evaluateReadingWithAI(null, val);
+    }
+
+    // ==================== KONEKSI & PENGIRIMAN GOOGLE SPREADSHEET ====================
+    function getSpreadsheetWebhookUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const paramSheet = (params.get("sheet") || "").trim();
+        if (paramSheet && /^https?:\/\//i.test(paramSheet)) {
+          return paramSheet;
+        }
+      } catch (e) {}
+
+      if (!isOpaqueOrigin()) {
+        try {
+          const savedUrl = (localStorage.getItem(WEBHOOK_STORAGE_KEY) || "").trim();
+          if (savedUrl && /^https?:\/\//i.test(savedUrl)) {
+            return savedUrl;
+          }
+        } catch (e) {}
+      }
+
+      return (DEFAULT_SPREADSHEET_WEBHOOK_URL || "").trim();
+    }
+
+    function updateSpreadsheetConnectionIndicator() {}
+
+    function openSpreadsheetModal() {
+      const modal = document.getElementById("spreadsheet-modal");
+      const input = document.getElementById("webhook-url-input");
+      if (input) {
+        input.value = getSpreadsheetWebhookUrl();
+      }
+      updateLocalHistoryCountUI();
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closeSpreadsheetModal() {
+      const modal = document.getElementById("spreadsheet-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function saveSpreadsheetWebhookUrl() {
+      const input = document.getElementById("webhook-url-input");
+      const val = input ? input.value.trim() : "";
+      if (val && !/^https:\/\/script\.google\.com\//i.test(val)) {
+        showToast("Masukkan URL Web App Google Apps Script yang valid (https://script.google.com/...).", "error");
+        return;
+      }
+      if (!isOpaqueOrigin()) {
+        try {
+          if (val) {
+            localStorage.setItem(WEBHOOK_STORAGE_KEY, val);
+          } else {
+            localStorage.removeItem(WEBHOOK_STORAGE_KEY);
+          }
+        } catch (e) {}
+      }
+      updateSpreadsheetConnectionIndicator();
+      showToast("Koneksi Google Spreadsheet berhasil disimpan!", "success");
+    }
+
+    async function testSpreadsheetConnection() {
+      const webhookUrl = getSpreadsheetWebhookUrl();
+      if (!webhookUrl) {
+        showToast("URL Web App Google Apps Script belum diatur.", "error");
+        return;
+      }
+      const nameEl = document.getElementById("student-name-input");
+      const testerName = ((nameEl ? nameEl.value : appState.studentName) || "").trim() || "Tes Koneksi Admin";
+      try {
+        await fetch(webhookUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            waktu: new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }),
+            nama: testerName,
+            teks_kitab: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+            jawaban_benar: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+            bacaan_siswa: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+            skor: 100,
+            evaluasi: "Tes pengiriman otomatis dari Ruang Ilmu Syariah berhasil."
+          })
+        });
+        showToast("Data tes terkirim! Periksa baris baru di Google Spreadsheet Anda.", "success");
+      } catch (err) {
+        showToast("Gagal mengirim tes koneksi. Periksa jaringan internet Anda.", "error");
+      }
+    }
+
+    async function copyShareableLinkWithSheet() {
+      const webhookUrl = getSpreadsheetWebhookUrl();
+      const baseUrl = window.location.href.split("?")[0];
+      const shareUrl = webhookUrl ? baseUrl + "?sheet=" + encodeURIComponent(webhookUrl) : baseUrl;
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(shareUrl);
+        } else {
+          const temp = document.createElement("textarea");
+          temp.value = shareUrl;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand("copy");
+          document.body.removeChild(temp);
+        }
+        showToast("Link siap bagi berhasil disalin ke clipboard!", "success");
+      } catch (err) {
+        showToast("Gunakan tombol Share di bilah atas Gemini Canvas untuk membagikan tautan.", "info");
+      }
+    }
+
+    async function copyAppsScriptCode() {
+      const preEl = document.getElementById("apps-script-snippet");
+      const code = preEl ? preEl.textContent : "";
+      if (!code) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(code);
+        } else {
+          const temp = document.createElement("textarea");
+          temp.value = code;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand("copy");
+          document.body.removeChild(temp);
+        }
+        showToast("Kode Google Apps Script berhasil disalin!", "success");
+      } catch (err) {
+        showToast("Silakan blok dan salin kode Apps Script secara manual.", "info");
+      }
+    }
+
+    function getLocalEvaluationHistory() {
+      if (isOpaqueOrigin()) return [];
+      try {
+        const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveEvaluationToLocalHistory(record) {
+      if (isOpaqueOrigin()) return;
+      try {
+        const list = getLocalEvaluationHistory();
+        list.push(record);
+        if (list.length > 200) {
+          list.splice(0, list.length - 200);
+        }
+        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {}
+      updateLocalHistoryCountUI();
+    }
+
+    function updateLocalHistoryCountUI() {
+      const countEl = document.getElementById("local-history-count");
+      if (countEl) {
+        const list = getLocalEvaluationHistory();
+        countEl.textContent = list.length + " data";
+      }
+    }
+
+    function sendResultToSpreadsheet(record) {
+      saveEvaluationToLocalHistory(record);
+      const badge = document.getElementById("sheet-sync-badge");
+      if (badge) badge.innerHTML = '<i class="fa-solid fa-circle-check"></i><span>Tercatat di Spreadsheet</span>';
+    }
+
+    function downloadLocalHistoryCsv() {
+      const list = getLocalEvaluationHistory();
+      if (!list.length) {
+        showToast("Belum ada rekap nilai yang tersimpan di perangkat ini.", "info");
+        return;
+      }
+
+      function csvCell(val) {
+        const s = String(val === null || val === undefined ? "" : val).replace(/"/g, '""');
+        return '"' + s + '"';
+      }
+
+      const header = ["Waktu", "Nama Lengkap", "Teks Kitab", "Jawaban Benar", "Bacaan Peserta", "Skor", "Ringkasan Evaluasi"];
+      const rows = [header.map(csvCell).join(",")];
+      for (let i = 0; i < list.length; i++) {
+        const r = list[i];
+        rows.push([
+          csvCell(r.waktu),
+          csvCell(r.nama),
+          csvCell(r.teks_kitab),
+          csvCell(r.jawaban_benar),
+          csvCell(r.bacaan_siswa),
+          csvCell(r.skor),
+          csvCell(r.evaluasi)
+        ].join(","));
+      }
+
+      const bom = "\uFEFF";
+      const blob = new Blob([bom + rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      triggerDownload(blob, "Rekap_Nilai_Latihan_Baca_Kitab_" + Date.now() + ".csv");
+    }
+
+    // ==================== EVALUASI AI NAHWU & SHOROF ====================
+    function blobToBase64(blob) {
+      return new Promise(function (resolve, reject) {
+        const reader = new FileReader();
+        reader.onloadend = function () {
+          const result = reader.result || "";
+          const base64 = result.split(",")[1] || "";
+          resolve(base64);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+
+
+    async function evaluateReadingWithAI(audioBlob, manualTranscript) {
+      if (appState.isEvaluating) return;
+      if (!validateMandatoryStudentName()) return;
+
+      const targetArabic = (appState.savedText || "").trim();
+      if (!targetArabic) {
+        showToast("Teks Arab target belum tersedia.", "error");
+        return;
+      }
+
+      appState.isEvaluating = true;
+      const loadingSec = document.getElementById("loading-section");
+      const evalSec = document.getElementById("evaluation-section");
+      if (evalSec) evalSec.classList.add("hidden");
+      if (loadingSec) {
+        loadingSec.classList.remove("hidden");
+        loadingSec.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      try {
+        const wordTokens = targetArabic
+          .replace(/[؟،؛.!:"()\[\]{}]/g, " ")
+          .split(/\s+/)
+          .map(function (w) { return w.trim(); })
+          .filter(function (w) { return w.length > 0; });
+
+        const numberedWordList = wordTokens
+          .map(function (w, idx) { return (idx + 1) + ". " + w; })
+          .join("\n");
+
+        const parsed = await panggilServer("koreksiBacaan", {
+          nama: (document.getElementById("student-name-input").value || "").trim(),
+          teks: targetArabic,
+          manual: manualTranscript || "",
+          audio: audioBlob ? await blobToBase64(audioBlob) : "",
+          mime: audioBlob ? audioBlob.type : ""
+        });
+        parsed.correct_latin_transliteration = standardizeArabicTransliteration(parsed.correct_latin_transliteration || "");
+        parsed.user_latin_transliteration = standardizeArabicTransliteration(parsed.user_latin_transliteration || "");
+        parsed.evaluation_summary = normalizeNahwuTerminology(parsed.evaluation_summary || "");
+        if (Array.isArray(parsed.word_analysis)) {
+          parsed.word_analysis = parsed.word_analysis.map(function (item) {
+            return Object.assign({}, item, {
+              irab_arabic: normalizeNahwuTerminology(item.irab_arabic || ""),
+              nahwu_shorof_explanation: normalizeNahwuTerminology(item.nahwu_shorof_explanation || "")
+            });
+          });
+        }
+
+        appState.lastEvaluation = parsed;
+        renderEvaluationResult(parsed);
+
+        const currentNameEl = document.getElementById("student-name-input");
+        const finalStudentName = ((currentNameEl ? currentNameEl.value : appState.studentName) || "").trim();
+        appState.studentName = finalStudentName;
+
+        sendResultToSpreadsheet({
+          waktu: new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }),
+          nama: finalStudentName,
+          teks_kitab: targetArabic,
+          jawaban_benar: parsed.correct_arabic_with_harokat || "",
+          bacaan_siswa: parsed.user_arabic_with_harokat || "",
+          skor: typeof parsed.score === "number" ? parsed.score : 0,
+          evaluasi: parsed.evaluation_summary || ""
+        });
+      } catch (err) {
+        showToast(err.message || "Gagal mengevaluasi bacaan.", "error");
+      } finally {
+        appState.isEvaluating = false;
+        if (loadingSec) {
+          loadingSec.classList.add("hidden");
+        }
+      }
+    }
+
+    function standardizeArabicTransliteration(text) {
+      if (!text) return "";
+      const strippedMacrons = String(text)
+        .normalize("NFD")
+        .replace(/[\u0304\u0323\u0331]/g, "")
+        .normalize("NFC")
+        .replace(/[‘’]/g, "'");
+
+      return strippedMacrons
+        .replace(/\b(H|h)a+d[hz]a+\b/g, function (_, c) { return c === "H" ? "Hadza" : "hadza"; })
+        .replace(/\b(H|h)a+d[hz]ihi+\b/g, function (_, c) { return c === "H" ? "Hadzihi" : "hadzihi"; })
+        .replace(/\b(D|d)[hz]a+lika+\b/g, function (_, c) { return c === "D" ? "Dzalika" : "dzalika"; })
+        .replace(/\b(A|a)llad[hz]i+\b/g, function (_, c) { return c === "A" ? "Alladzi" : "alladzi"; })
+        .replace(/\b(A|a)llati+\b/g, function (_, c) { return c === "A" ? "Allati" : "allati"; })
+        .replace(/\b(S|s)horof\b/g, function (_, c) { return c === "S" ? "Sharaf" : "sharaf"; })
+        .replace(/\b(S|s)highoh\b/g, function (_, c) { return c === "S" ? "Shighah" : "shighah"; })
+        .replace(/\b(H|h)arokat\b/g, function (_, c) { return c === "H" ? "Harakat" : "harakat"; })
+        .replace(/\b(I|i)[']?rob\b/g, function (_, c) { return c === "I" ? "I'rab" : "i'rab"; })
+        .replace(/\b(M|m)af[']?ul\b/g, function (_, c) { return c === "M" ? "Maf'ul" : "maf'ul"; })
+        .replace(/\b(F|f)a[']?il\b/g, function (_, c) { return c === "F" ? "Fa'il" : "fa'il"; })
+        .replace(/\b(F|f)i[']?il\b/g, function (_, c) { return c === "F" ? "Fi'il" : "fi'il"; })
+        .replace(/\b(M|m)udhori[']?\b/g, function (_, c) { return c === "M" ? "Mudhari'" : "mudhari'"; })
+        .replace(/\b(M|m)adhi+\b/g, function (_, c) { return c === "M" ? "Madhi" : "madhi"; })
+        .replace(/\b(M|m)arfu[']?\b/g, function (_, c) { return c === "M" ? "Marfu'" : "marfu'"; })
+        .replace(/\b(M|m)ajzum\b/g, function (_, c) { return c === "M" ? "Majzum" : "majzum"; });
+    }
+
+    function normalizeNahwuTerminology(text) {
+      if (!text) return "";
+      const standardized = standardizeArabicTransliteration(text);
+      return standardized
+        .replace(/\bsukun\s+muqaddar(ah)?\b/gi, "sukun")
+        .replace(/السُّكُونُ\s+الْمُقَدَّرُ/g, "السُّكُونُ")
+        .replace(/السُّكُونِ\s+الْمُقَدَّرِ/g, "السُّكُونِ")
+        .replace(/السكون\s+المقدر/g, "السُّكُون")
+        .replace(/سكون\s+مقدر/g, "سُكُون")
+        .replace(/mabni\s+[']?alal\s+fathah\b/gi, "mabni 'alal fathi")
+        .replace(/mabni\s+fathah\b/gi, "mabni 'alal fathi")
+        .replace(/mabni\s+fathi\b/gi, "mabni 'alal fathi")
+        .replace(/mabni\s+[']?alad[hz]\s+dhammah\b/gi, "mabni 'aladh dhammi")
+        .replace(/mabni\s+dhammah\b/gi, "mabni 'aladh dhammi")
+        .replace(/mabni\s+dhammi\b/gi, "mabni 'aladh dhammi")
+        .replace(/mabni\s+[']?alal\s+kasrah\b/gi, "mabni 'alal kasri")
+        .replace(/mabni\s+kasrah\b/gi, "mabni 'alal kasri")
+        .replace(/mabni\s+kasri\b/gi, "mabni 'alal kasri")
+        .replace(/mabni\s+(?:[']?alas\s+)?sukun\b/gi, "mabni 'alas sukuni")
+        .replace(/(^|[^a-zA-Z-])(af[']?alul\s+khamsah)\b/gi, "$1al-af'alul khamsah");
+    }
+
+    function renderEvaluationResult(data) {
+      const evalSec = document.getElementById("evaluation-section");
+      const correctArEl = document.getElementById("eval-correct-arabic");
+      const correctLatEl = document.getElementById("eval-correct-latin");
+      const userArEl = document.getElementById("eval-user-arabic");
+      const userLatEl = document.getElementById("eval-user-latin");
+      const scoreEl = document.getElementById("eval-score-number");
+      const summaryEl = document.getElementById("eval-summary-text");
+      const breakdownEl = document.getElementById("eval-word-breakdown");
+      const studentBadge = document.getElementById("eval-student-badge");
+      const studentLabel = document.getElementById("eval-student-name-label");
+
+      if (correctArEl) {
+        correctArEl.textContent = data.correct_arabic_with_harokat || "";
+        correctArEl.style.fontSize = appState.fontSize + "px";
+      }
+      if (correctLatEl) {
+        correctLatEl.textContent = "Pelafalan Baku: " + standardizeArabicTransliteration(data.correct_latin_transliteration || "");
+      }
+      if (userArEl) {
+        userArEl.textContent = data.user_arabic_with_harokat || "";
+        userArEl.style.fontSize = appState.fontSize + "px";
+      }
+      if (userLatEl) {
+        userLatEl.textContent = "Pelafalan Anda: " + standardizeArabicTransliteration(data.user_latin_transliteration || "");
+      }
+      if (scoreEl) {
+        scoreEl.textContent = typeof data.score === "number" ? String(data.score) : "0";
+      }
+      if (studentBadge && studentLabel) {
+        const currentNameEl = document.getElementById("student-name-input");
+        const activeName = ((currentNameEl ? currentNameEl.value : appState.studentName) || "").trim();
+        if (activeName) {
+          studentLabel.textContent = activeName;
+          studentBadge.classList.remove("hidden");
+        } else {
+          studentBadge.classList.add("hidden");
+        }
+      }
+      if (summaryEl) {
+        summaryEl.textContent = normalizeNahwuTerminology(data.evaluation_summary || "");
+      }
+
+      const ttsPlayerWrap = document.getElementById("tts-player-wrap");
+      if (ttsPlayerWrap) ttsPlayerWrap.classList.add("hidden");
+      appState.ttsPcm16 = null;
+
+      if (breakdownEl) {
+        const words = Array.isArray(data.word_analysis) ? data.word_analysis : [];
+        breakdownEl.innerHTML = words
+          .map(function (item) {
+            const ok = item.is_correct !== false;
+            const badgeClass = ok
+              ? "bg-emerald-100 text-emerald-800 border-emerald-200"
+              : "bg-amber-100 text-amber-900 border-amber-300";
+            const badgeLabel = ok ? "Tepat" : "Perlu Koreksi";
+            const cardBorder = ok ? "border-[#E5E2D9]" : "border-amber-300 bg-amber-50/40";
+            const irabArabicText = normalizeNahwuTerminology(item.irab_arabic || "");
+            const explanationText = normalizeNahwuTerminology(item.nahwu_shorof_explanation || "");
+            const irabArabicBlock = irabArabicText
+              ? '<div dir="rtl" class="font-arabic text-xs sm:text-sm text-[#0F3D2E] bg-[#ECF6F0]/75 border border-[#CBE5D6]/80 rounded-lg px-2.5 py-1.5 text-right font-semibold leading-relaxed">' +
+                  escapeHtml(irabArabicText) +
+                "</div>"
+              : "";
+
+            return (
+              '<div class="rounded-xl border ' + cardBorder + ' bg-white p-3.5 flex flex-col justify-between gap-2">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<span dir="rtl" class="font-arabic text-lg font-bold text-[#0D1E32]">' +
+                    escapeHtml(item.word_arabic || "") +
+                  "</span>" +
+                  '<span class="px-2 py-0.5 rounded-full border text-[11px] font-bold ' + badgeClass + '">' +
+                    badgeLabel +
+                  "</span>" +
+                "</div>" +
+                irabArabicBlock +
+                '<p class="text-xs text-slate-600 leading-relaxed">' +
+                  escapeHtml(explanationText) +
+                "</p>" +
+              "</div>"
+            );
+          })
+          .join("");
+      }
+
+      if (evalSec) {
+        evalSec.classList.remove("hidden");
+        evalSec.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    // ==================== GENERATOR SUARA AI QARI (PRESISI HAROKAT & MANUSIAWI) ====================
+
+    async function generateCorrectAnswerAudio() {
+      const correctEl = document.getElementById("eval-correct-arabic");
+      const arabicText = correctEl ? correctEl.textContent.trim() : "";
+      if (!arabicText) {
+        showToast("Belum ada teks jawaban yang benar untuk dibacakan.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("btn-generate-tts");
+      const loadingEl = document.getElementById("tts-loading");
+      const playerWrap = document.getElementById("tts-player-wrap");
+
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add("opacity-70", "cursor-not-allowed");
+      }
+      if (playerWrap) playerWrap.classList.add("hidden");
+      if (loadingEl) {
+        loadingEl.classList.remove("hidden");
+        loadingEl.classList.add("flex");
+      }
+
+      try {
+        const selectedVoice = document.getElementById("tts-voice-select").value;
+        const selectedStyle = document.getElementById("tts-style-select").value;
+        const hasil = await panggilServer("buatSuara", {
+          teks: arabicText.normalize("NFC"),
+          suara: selectedVoice,
+          gaya: selectedStyle
+        });
+        const wav = wavKePcm(base64ToArrayBuffer(hasil.audio));
+        const pcm16 = wav.pcm16;
+        const sampleRate = wav.sampleRate;
+
+        appState.ttsPcm16 = pcm16;
+        appState.ttsSampleRate = sampleRate;
+
+        const speedSelect = document.getElementById("tts-speed-select");
+        const speed = speedSelect ? parseFloat(speedSelect.value) : 1.0;
+        applyTtsPlaybackSpeed(speed, true);
+
+        if (loadingEl) {
+          loadingEl.classList.add("hidden");
+          loadingEl.classList.remove("flex");
+        }
+        if (playerWrap) playerWrap.classList.remove("hidden");
+      } catch (err) {
+        if (loadingEl) {
+          loadingEl.classList.add("hidden");
+          loadingEl.classList.remove("flex");
+        }
+        showToast(err.message || "Gagal membuat suara.", "error");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove("opacity-70", "cursor-not-allowed");
+        }
+      }
+    }
+
+    function applyTtsPlaybackSpeed(rate, autoPlay) {
+      appState.ttsSpeed = rate || 1.0;
+      if (!appState.ttsPcm16) return;
+
+      const stretched = wsolaTimeStretchPCM16(appState.ttsPcm16, appState.ttsSampleRate, appState.ttsSpeed);
+      const wavBlob = pcmToWav(stretched, appState.ttsSampleRate);
+
+      if (appState.ttsCurrentUrl) {
+        URL.revokeObjectURL(appState.ttsCurrentUrl);
+      }
+      const url = URL.createObjectURL(wavBlob);
+      appState.ttsCurrentUrl = url;
+
+      const player = document.getElementById("tts-audio-player");
+      if (player) {
+        player.src = url;
+        player.playbackRate = 1.0;
+        if (autoPlay) {
+          player.play().catch(function () {});
+        }
+      }
+
+      const durSec = Math.max(1, Math.round(stretched.length / appState.ttsSampleRate));
+      const mins = String(Math.floor(durSec / 60)).padStart(2, "0");
+      const secs = String(durSec % 60).padStart(2, "0");
+      const metaEl = document.getElementById("tts-meta-info");
+      if (metaEl) {
+        metaEl.textContent = "Durasi: " + mins + ":" + secs + " • Tempo " + appState.ttsSpeed + "x";
+      }
+    }
+
+    function base64ToArrayBuffer(base64) {
+      const binaryString = atob(base64);
+      const len = binaryString.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    function pcmToWav(pcm16, sampleRate) {
+      const numChannels = 1;
+      const bitsPerSample = 16;
+      const byteRate = (sampleRate * numChannels * bitsPerSample) / 8;
+      const blockAlign = (numChannels * bitsPerSample) / 8;
+      const dataSize = pcm16.length * 2;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      function writeStr(offset, s) {
+        for (let i = 0; i < s.length; i++) {
+          view.setUint8(offset + i, s.charCodeAt(i));
+        }
+      }
+
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, bitsPerSample, true);
+      writeStr(36, "data");
+      view.setUint32(40, dataSize, true);
+
+      let offset = 44;
+      for (let i = 0; i < pcm16.length; i++, offset += 2) {
+        view.setInt16(offset, pcm16[i], true);
+      }
+      return new Blob([buffer], { type: "audio/wav" });
+    }
+
+    function wsolaTimeStretchPCM16(pcm16, sampleRate, speed) {
+      if (!speed || Math.abs(speed - 1.0) < 0.01) return pcm16;
+
+      const windowSize = Math.floor(sampleRate * 0.04);
+      const halfWindow = Math.floor(windowSize / 2);
+      const searchRadius = Math.floor(sampleRate * 0.0125);
+      if (pcm16.length <= windowSize * 2) return pcm16;
+
+      const estimatedOutLen = Math.ceil(pcm16.length / speed) + windowSize * 2;
+      const output = new Float32Array(estimatedOutLen);
+      const hann = new Float32Array(windowSize);
+      for (let i = 0; i < windowSize; i++) {
+        hann[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / windowSize));
+      }
+
+      for (let i = 0; i < windowSize; i++) {
+        output[i] = pcm16[i] * hann[i];
+      }
+
+      let prevInPos = 0;
+      let idealInPos = halfWindow * speed;
+      let outPos = halfWindow;
+
+      while (outPos + windowSize < output.length) {
+        const targetInPos = Math.round(idealInPos);
+        const naturalNextPos = prevInPos + halfWindow;
+        const minIn = Math.max(0, targetInPos - searchRadius);
+        const maxIn = Math.min(pcm16.length - windowSize, targetInPos + searchRadius);
+        if (minIn > maxIn) break;
+
+        let bestInPos = Math.min(Math.max(targetInPos, minIn), maxIn);
+        if (naturalNextPos + halfWindow <= pcm16.length) {
+          let bestCorr = -Infinity;
+          for (let cand = minIn; cand <= maxIn; cand += 2) {
+            let corr = 0;
+            for (let i = 0; i < halfWindow; i += 2) {
+              corr += pcm16[naturalNextPos + i] * pcm16[cand + i];
+            }
+            if (corr > bestCorr) {
+              bestCorr = corr;
+              bestInPos = cand;
+            }
+          }
+        }
+
+        for (let i = 0; i < windowSize; i++) {
+          output[outPos + i] += pcm16[bestInPos + i] * hann[i];
+        }
+
+        prevInPos = bestInPos;
+        idealInPos += halfWindow * speed;
+        outPos += halfWindow;
+      }
+
+      const result = new Int16Array(outPos + halfWindow);
+      for (let i = 0; i < result.length; i++) {
+        let s = Math.round(output[i]);
+        if (s > 32767) s = 32767;
+        if (s < -32768) s = -32768;
+        result[i] = s;
+      }
+      return result;
+    }
+
+    function downloadTtsAudio(format) {
+      if (!appState.ttsPcm16) {
+        showToast("Putar suara terlebih dahulu sebelum mengunduh.", "error");
+        return;
+      }
+
+      const stretched = wsolaTimeStretchPCM16(appState.ttsPcm16, appState.ttsSampleRate, appState.ttsSpeed);
+      const filename = "RuangIlmuSyariah_Qiraah_" + Date.now();
+
+      try {
+        if (format === "mp3" && typeof lamejs !== "undefined") {
+          const encoder = new lamejs.Mp3Encoder(1, appState.ttsSampleRate, 128);
+          const mp3Data = [];
+          const block = 1152;
+          for (let i = 0; i < stretched.length; i += block) {
+            const chunk = stretched.subarray(i, i + block);
+            const buf = encoder.encodeBuffer(chunk);
+            if (buf.length > 0) mp3Data.push(buf);
+          }
+          const endBuf = encoder.flush();
+          if (endBuf.length > 0) mp3Data.push(endBuf);
+          const mp3Blob = new Blob(mp3Data, { type: "audio/mp3" });
+          triggerDownload(mp3Blob, filename + ".mp3");
+          return;
+        }
+      } catch (e) {}
+
+      const wavBlob = pcmToWav(stretched, appState.ttsSampleRate);
+      triggerDownload(wavBlob, filename + ".wav");
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 200);
+    }
+
+    // ==================== INISIALISASI HALAMAN ====================
+    restorePersonalApiKey();
+    restorePersistedState();
+    window.addEventListener("DOMContentLoaded", function () {
+      restorePersonalApiKey();
+      restorePersistedState();
+      updateSpreadsheetConnectionIndicator();
+      initMicrophoneOnOpen();
+    });
+    window.addEventListener("load", function () {
+      restorePersonalApiKey();
+      restorePersistedState();
+      updateSpreadsheetConnectionIndicator();
+      initMicrophoneOnOpen();
+    });
+    window.addEventListener("pageshow", function () {
+      restorePersonalApiKey();
+      restorePersistedState();
+    });
+    window.addEventListener("focus", ensureSavedTextIntact);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) {
+        ensureSavedTextIntact();
+      }
+    });
+  </script>
+  </body>
+</html>
