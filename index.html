@@ -891,7 +891,7 @@
   <!-- ==================== JAVASCRIPT APPLICATION ENGINE ==================== -->
   <script>
     // URL Web App Google Apps Script tertanam permanen untuk semua peserta:
-    const DEFAULT_SPREADSHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxg2mBGoHHlEDYvc206g3is2Fkr14T139b1pOjQinUfWtgyARVkYPessHBYCJOv-R0mOA/exec";
+    const DEFAULT_SPREADSHEET_WEBHOOK_URL = "";
 
     const API_KEY_STORAGE_KEY = "ris_personal_gemini_api_key_v1";
     const WEBHOOK_STORAGE_KEY = "ris_spreadsheet_webhook_url";
@@ -2141,9 +2141,9 @@
         .replace(/\b(M|m)af[']?ul\b/g, function (_, c) { return c === "M" ? "Maf'ul" : "maf'ul"; })
         .replace(/\b(F|f)a[']?il\b/g, function (_, c) { return c === "F" ? "Fa'il" : "fa'il"; })
         .replace(/\b(F|f)i[']?il\b/g, function (_, c) { return c === "F" ? "Fi'il" : "fi'il"; })
-        .replace(/\b(M|m)udhori[']?\b/g, function (_, c) { return c === "M" ? "Mudhari'" : "mudhari'"; })
+        .replace(/\b(M|m)udhori'*(?![a-zA-Z'])/g, function (_, c) { return c === "M" ? "Mudhari'" : "mudhari'"; })
         .replace(/\b(M|m)adhi+\b/g, function (_, c) { return c === "M" ? "Madhi" : "madhi"; })
-        .replace(/\b(M|m)arfu[']?\b/g, function (_, c) { return c === "M" ? "Marfu'" : "marfu'"; })
+        .replace(/\b(M|m)arfu'*(?![a-zA-Z'])/g, function (_, c) { return c === "M" ? "Marfu'" : "marfu'"; })
         .replace(/\b(M|m)ajzum\b/g, function (_, c) { return c === "M" ? "Majzum" : "majzum"; });
     }
 
