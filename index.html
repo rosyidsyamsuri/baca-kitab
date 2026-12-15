@@ -415,12 +415,11 @@
           </div>
 
           <label class="flex items-center justify-center gap-2 mb-3 text-xs text-slate-200 font-semibold">
-            Tingkat penalaran
+            Mode koreksi
             <select id="pilih-nalar" onchange="try { localStorage.setItem('ris_nalar', this.value) } catch (e) {}"
               class="rounded-lg px-2 py-1.5 bg-white text-slate-900 border border-amber-400">
               <option value="low">Cepat</option>
-              <option value="medium">Menengah</option>
-              <option value="high">Tinggi</option>
+              <option value="medium">Sedang</option>
             </select>
           </label>
 
@@ -469,6 +468,13 @@
               </div>
             </div>
           </div>
+
+          <!-- Opsi tanpa i'rab -->
+          <label class="mt-3 pt-3 border-t border-white/10 w-full flex items-start justify-center gap-2 text-xs text-slate-200 cursor-pointer">
+            <input type="checkbox" id="opsi-tanpa-irab" class="mt-0.5 w-4 h-4 accent-amber-500"
+              onchange="try { localStorage.setItem('ris_tanpa_irab', this.checked ? '1' : '0') } catch (e) {}">
+            <span class="text-left"><b class="text-amber-200">Tanpa i'rab</b> &mdash; cek bacaan dan harakat saja, beserta artinya</span>
+          </label>
         </div>
       </div>
     </section>
@@ -482,8 +488,9 @@
         Ruang Ilmu Syariah
       </h3>
       <p class="text-xs sm:text-sm text-slate-600 mt-1 max-w-md mx-auto leading-relaxed">
-        Sedang mengoreksi bacaan Anda berdasarkan kaidah i'rab, shorof, dan ragam wajah bacaan yang sah...
+        <span id="loading-text">Sedang mengoreksi bacaan Anda...</span>
       </p>
+      <p class="mt-3 text-2xl font-extrabold text-[#0F3D2E] font-mono"><span id="loading-detik">0</span> <span class="text-sm font-semibold text-slate-500">detik</span></p>
     </section>
 
     <!-- LANGKAH 3: RINCIAN HASIL EVALUASI NAHWU & SHOROF -->
@@ -571,7 +578,7 @@
                   <span class="w-1 h-2.5 bg-emerald-700 rounded-full wave-bar" style="animation-delay:0.3s"></span>
                   <span class="w-1 h-4 bg-emerald-700 rounded-full wave-bar" style="animation-delay:0.45s"></span>
                 </div>
-                <span>Menyintesis suara Qari sesuai harokat i'rab...</span>
+                <span>Menyintesis suara Qari... <span id="tts-detik">0</span> detik</span>
               </div>
 
               <!-- Pemutar Audio & Unduh -->
@@ -661,8 +668,20 @@
           </div>
         </div>
 
+        <!-- ARTI & DAFTAR KESALAHAN (mode tanpa i'rab) -->
+        <div id="eval-ringkas" class="hidden space-y-5">
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">ARTINYA</h3>
+            <p id="eval-terjemahan" class="rounded-xl bg-[#ECF6F0] border border-[#CBE5D6] p-4 text-sm sm:text-base text-slate-800 leading-relaxed"></p>
+          </div>
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">KOREKSI BACAAN</h3>
+            <div id="eval-kesalahan" class="space-y-2"></div>
+          </div>
+        </div>
+
         <!-- 4. ANALISIS I'RAB PER KATA -->
-        <div class="pt-2">
+        <div id="eval-irab-wrap" class="pt-2">
           <div class="flex items-center justify-between mb-3">
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">
               ANALISIS I'RAB PER KATA
@@ -2055,6 +2074,17 @@
 
 
 
+    // Mulai hitungan detik pada elemen; kembalikan fungsi penghentinya
+    function hitungDetik(id) {
+      const el = document.getElementById(id);
+      const mulai = Date.now();
+      if (el) el.textContent = "0";
+      const jam = setInterval(function () {
+        if (el) el.textContent = Math.floor((Date.now() - mulai) / 1000);
+      }, 250);
+      return function () { clearInterval(jam); };
+    }
+
     async function evaluateReadingWithAI(audioBlob, manualTranscript) {
       if (appState.isEvaluating) return;
       if (!validateMandatoryStudentName()) return;
@@ -2066,6 +2096,11 @@
       }
 
       appState.isEvaluating = true;
+      const tanpaIrab = document.getElementById("opsi-tanpa-irab").checked;
+      document.getElementById("loading-text").textContent = tanpaIrab
+        ? "Sedang memeriksa bacaan dan harakat Anda..."
+        : "Sedang mengoreksi bacaan Anda berdasarkan kaidah i'rab, shorof, dan ragam wajah bacaan yang sah...";
+      const stopDetik = hitungDetik("loading-detik");
       const loadingSec = document.getElementById("loading-section");
       const evalSec = document.getElementById("evaluation-section");
       if (evalSec) evalSec.classList.add("hidden");
@@ -2091,7 +2126,8 @@
           manual: manualTranscript || "",
           audio: audioBlob ? await blobToBase64(audioBlob) : "",
           mime: audioBlob ? audioBlob.type : "",
-          nalar: document.getElementById("pilih-nalar").value
+          nalar: document.getElementById("pilih-nalar").value,
+          tanpaIrab: tanpaIrab
         });
         parsed.correct_latin_transliteration = standardizeArabicTransliteration(parsed.correct_latin_transliteration || "");
         parsed.user_latin_transliteration = standardizeArabicTransliteration(parsed.user_latin_transliteration || "");
@@ -2124,6 +2160,7 @@
       } catch (err) {
         showToast(err.message || "Gagal mengevaluasi bacaan.", "error");
       } finally {
+        stopDetik();
         appState.isEvaluating = false;
         if (loadingSec) {
           loadingSec.classList.add("hidden");
@@ -2227,6 +2264,22 @@
       if (ttsPlayerWrap) ttsPlayerWrap.classList.add("hidden");
       appState.ttsPcm16 = null;
 
+      const ringkas = data.tanpa_irab === true;
+      document.getElementById("eval-ringkas").classList.toggle("hidden", !ringkas);
+      document.getElementById("eval-irab-wrap").classList.toggle("hidden", ringkas);
+      if (ringkas) {
+        document.getElementById("eval-terjemahan").textContent = data.terjemahan || "-";
+        const salah = Array.isArray(data.kesalahan) ? data.kesalahan : [];
+        document.getElementById("eval-kesalahan").innerHTML = salah.length
+          ? salah.map(function (k) {
+              return '<div class="rounded-xl border border-amber-300 bg-amber-50/40 p-3.5">' +
+                '<div dir="rtl" class="font-arabic text-lg font-bold text-[#0F3D2E]">' + escapeHtml(k.seharusnya || "") + '</div>' +
+                '<div class="text-xs text-slate-600 mt-1">Anda membaca: <span dir="rtl" class="font-arabic text-base text-amber-900">' + escapeHtml(k.dibaca || "-") + '</span></div>' +
+                '<p class="text-xs text-slate-600 mt-1 leading-relaxed">' + escapeHtml(normalizeNahwuTerminology(k.catatan || "")) + '</p></div>';
+            }).join("")
+          : '<p class="text-sm text-emerald-800 font-semibold">Tidak ada kesalahan bacaan.</p>';
+      }
+
       if (breakdownEl) {
         const words = Array.isArray(data.word_analysis) ? data.word_analysis : [];
         breakdownEl.innerHTML = words
@@ -2295,6 +2348,8 @@
         loadingEl.classList.add("flex");
       }
 
+      const stopDetik = hitungDetik("tts-detik");
+
       try {
         const selectedVoice = document.getElementById("tts-voice-select").value;
         const selectedStyle = document.getElementById("tts-style-select").value;
@@ -2326,6 +2381,7 @@
         }
         showToast(err.message || "Gagal membuat suara.", "error");
       } finally {
+        stopDetik();
         if (btn) {
           btn.disabled = false;
           btn.classList.remove("opacity-70", "cursor-not-allowed");
@@ -2546,8 +2602,9 @@
   </script>
     <script>
     try {
+      document.getElementById("opsi-tanpa-irab").checked = localStorage.getItem("ris_tanpa_irab") === "1";
       const tersimpan = localStorage.getItem("ris_nalar");
-      if (/^(low|medium|high)$/.test(tersimpan)) document.getElementById("pilih-nalar").value = tersimpan;
+      if (/^(low|medium)$/.test(tersimpan)) document.getElementById("pilih-nalar").value = tersimpan;
     } catch (e) {}
   </script>
 </body>
